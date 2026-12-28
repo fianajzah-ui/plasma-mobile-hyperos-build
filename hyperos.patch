@@ -113,7 +113,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.q
              Translate {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 04:40:26.971104534 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 05:04:06.842705576 +0700
 @@ -15,6 +15,9 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -135,7 +135,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
      readonly property real minimizedColumnWidth: Math.floor(width / minimizedColumns)
  
 -    readonly property real rowHeight: columnWidth * 0.7
-+    readonly property real rowHeight: columnWidth
++    readonly property real rowHeight: Math.round(columnWidth * 0.82)
      readonly property real fullHeight: fullView.implicitHeight
  
      readonly property real intendedColumnWidth: Kirigami.Units.gridUnit * 7
@@ -251,17 +251,17 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                }
 +            }
 +
-+            // Baris 2: Music (kotak) + Brightness + Volume bersebelahan (lebih tinggi)
++            // Baris 2: Music (lebar seperti tombol Wi-Fi) + Brightness + Volume (sempit, lebih panjang)
 +            RowLayout {
 +                Layout.fillWidth: true
-+                Layout.preferredHeight: Kirigami.Units.gridUnit * 9
++                Layout.preferredHeight: Kirigami.Units.gridUnit * 10
 +                spacing: Kirigami.Units.smallSpacing
 +
-+                // Music player card (kotak, mengikuti tinggi slider)
++                // Music player card (lebar setengah, seperti tombol Wi-Fi)
 +                Rectangle {
 +                    id: musicCard
-+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 9
-+                    Layout.minimumWidth: Kirigami.Units.gridUnit * 7
++                    Layout.fillWidth: true
++                    Layout.preferredWidth: 1
 +                    Layout.fillHeight: true
 +                    radius: 22
 +                    color: Qt.rgba(1,1,1,0.08)
@@ -314,11 +314,11 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                    }
 +                }
 +
-+                // Brightness capsule
++                // Brightness capsule (sempit, panjang)
 +                Item {
 +                    id: brightnessItem
-+                    Layout.fillWidth: true
-+                    Layout.minimumWidth: Kirigami.Units.gridUnit * 3.8
++                    Layout.preferredWidth: Kirigami.Units.gridUnit * 3.2
++                    Layout.maximumWidth: Kirigami.Units.gridUnit * 3.6
 +                    Layout.fillHeight: true
 +
 +                    property double brightnessPressedValue: 1
@@ -369,11 +369,11 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                    }
 +                }
 +
-+                // Volume capsule (bersebelahan dengan brightness)
++                // Volume capsule (sempit, panjang)
 +                Item {
 +                    id: volumeItem
-+                    Layout.fillWidth: true
-+                    Layout.minimumWidth: Kirigami.Units.gridUnit * 3.8
++                    Layout.preferredWidth: Kirigami.Units.gridUnit * 3.2
++                    Layout.maximumWidth: Kirigami.Units.gridUnit * 3.6
 +                    Layout.fillHeight: true
 +
 +                    Hyper.LiquidSlider {
