@@ -113,7 +113,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.q
              Translate {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 05:21:03.832849881 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 05:49:48.036877693 +0700
 @@ -15,6 +15,9 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -135,7 +135,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
      readonly property real minimizedColumnWidth: Math.floor(width / minimizedColumns)
  
 -    readonly property real rowHeight: columnWidth * 0.7
-+    readonly property real rowHeight: columnWidth
++    readonly property real rowHeight: Math.round(columnWidth * 0.88)
      readonly property real fullHeight: fullView.implicitHeight
  
      readonly property real intendedColumnWidth: Kirigami.Units.gridUnit * 7
@@ -153,11 +153,11 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
      }
  
      readonly property int pageSize: rowCount * columnCount
-@@ -122,25 +124,267 @@
+@@ -122,28 +124,271 @@
          anchors.top: minimizedView.bottom
          anchors.left: parent.left
          anchors.right: parent.right
-+        spacing: Kirigami.Units.smallSpacing
++        spacing: Kirigami.Units.mediumSpacing
  
 -        // Quick settings view
 +        // Header control center: indikator kiri, tombol settings kanan
@@ -409,6 +409,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +            Layout.minimumHeight: rowCount * rowHeight
 +            Layout.leftMargin: Kirigami.Units.smallSpacing
 +            Layout.rightMargin: Kirigami.Units.smallSpacing
++            Layout.topMargin: Kirigami.Units.smallSpacing
              opacity: brightnessPressedValue
  
              SwipeView {
@@ -425,8 +426,12 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                    model: Math.max(1, Math.ceil(Math.max(0, quickSettingsCount - 2) / pageSize))
                      delegate: Flow {
                          id: flow
-                         spacing: 0
-@@ -151,7 +395,7 @@
+-                        spacing: 0
++                        spacing: Kirigami.Units.smallSpacing / 2
+ 
+                         required property int index
+ 
+@@ -151,14 +396,14 @@
                              model: QS.PaginateModel {
                                  sourceModel: quickSettingsModel
                                  pageSize: root.pageSize
@@ -435,7 +440,15 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                              }
                              delegate: MobileShell.BaseItem {
                                  required property var modelData
-@@ -188,7 +432,6 @@
+ 
+                                 height: root.rowHeight
+                                 width: root.columnWidth
+-                                padding: Kirigami.Units.smallSpacing
++                                padding: Kirigami.Units.smallSpacing * 0.8
+ 
+                                 contentItem: QuickSettingsFullDelegate {
+                                     restrictedPermissions: actionDrawer.restrictedPermissions
+@@ -188,7 +433,6 @@
                  Layout.leftMargin: Kirigami.Units.smallSpacing
                  Layout.rightMargin: Kirigami.Units.smallSpacing
  
@@ -443,7 +456,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                  Layout.maximumHeight: active ? item.implicitHeight : 0
  
                  active: swipeView.count > 1 ? true: false
-@@ -210,15 +453,6 @@
+@@ -210,15 +454,6 @@
                  }
              }
          }
@@ -461,7 +474,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
  }
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-29 05:20:26.403882025 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-29 05:50:01.080871908 +0700
 @@ -63,12 +63,16 @@
      background: Item {
          opacity: brightnessPressedValue
@@ -476,9 +489,9 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.
 +            anchors.leftMargin: Kirigami.Units.smallSpacing
 +            anchors.rightMargin: Kirigami.Units.smallSpacing
 +            radius: 28
-+            color: Qt.rgba(0.78, 0.80, 0.84, 0.26) // frosted light glass
++            color: Qt.rgba(1, 1, 1, 0.22) // white transparent frosted
 +            border.width: 1
-+            border.color: Qt.rgba(1, 1, 1, 0.28)
++            border.color: Qt.rgba(1, 1, 1, 0.35)
  
              Kirigami.Theme.inherit: false
              Kirigami.Theme.colorSet: Kirigami.Theme.Window
@@ -1058,8 +1071,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCe
 +}
 diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml
 --- a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	1970-01-01 07:00:00.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	2026-12-29 05:20:10.501955763 +0700
-@@ -0,0 +1,199 @@
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	2026-12-29 05:50:18.459797062 +0700
+@@ -0,0 +1,210 @@
 +import QtQuick
 +import QtQuick.Layouts
 +import QtQuick.Effects
@@ -1182,8 +1195,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.q
 +
 +                FrameAnimation {
 +                    id: waveAnim
-+                    // Move only while being dragged/pressed; stay still otherwise
-+                    running: root.visible && root.pressed
++                    // Move when pressed, or briefly when drawer/panel becomes visible (swipe from top)
++                    running: root.visible && (root.pressed || openAnimTimer.running)
 +                    onTriggered: {
 +                        var dt = frameTime > 0 ? frameTime : 1/60;
 +                        waveCanvas.phase += dt * 2.4;      // front moves right
@@ -1194,11 +1207,22 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.q
 +                    }
 +                }
 +
++                Timer {
++                    id: openAnimTimer
++                    interval: 900
++                    repeat: false
++                    running: false
++                }
++
 +                // Repaint once when value changes so level updates even when still
 +                Connections {
 +                    target: root
 +                    function onNormalizedValueChanged() { waveCanvas.requestPaint(); }
 +                    function onPressedChanged() { waveCanvas.requestPaint(); }
++                    function onVisibleChanged() {
++                        if (root.visible) openAnimTimer.restart();
++                        waveCanvas.requestPaint();
++                    }
 +                }
 +
 +                onWidthChanged: requestPaint()
