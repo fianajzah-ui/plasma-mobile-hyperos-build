@@ -113,7 +113,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.q
              Translate {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 04:07:34.615827244 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 04:40:26.971104534 +0700
 @@ -15,6 +15,9 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -139,13 +139,76 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
      readonly property real fullHeight: fullView.implicitHeight
  
      readonly property real intendedColumnWidth: Kirigami.Units.gridUnit * 7
-@@ -122,25 +125,216 @@
+@@ -45,10 +48,9 @@
+ 
+     readonly property int columnCount: Math.floor(width/columnWidth)
+     readonly property int rowCount: {
+-        let totalRows = Math.ceil(quickSettingsCount / columnCount);
+-        let maxRows = 5; // more than 5 is just disorienting
+-        let targetRows = Math.floor(Window.height * 0.65 / rowHeight);
+-        return Math.min(maxRows, Math.min(totalRows, targetRows));
++        let totalRows = Math.ceil(Math.max(0, quickSettingsCount - 2) / columnCount);
++        let maxRows = 4;
++        return Math.min(maxRows, Math.max(1, totalRows));
+     }
+ 
+     readonly property int pageSize: rowCount * columnCount
+@@ -122,25 +124,266 @@
          anchors.top: minimizedView.bottom
          anchors.left: parent.left
          anchors.right: parent.right
 +        spacing: Kirigami.Units.smallSpacing
  
 -        // Quick settings view
++        // Header control center: indikator kiri, tombol settings kanan
++        RowLayout {
++            Layout.fillWidth: true
++            Layout.leftMargin: Kirigami.Units.largeSpacing
++            Layout.rightMargin: Kirigami.Units.largeSpacing
++            Layout.topMargin: Kirigami.Units.smallSpacing
++            spacing: Kirigami.Units.smallSpacing
++
++            RowLayout {
++                spacing: Kirigami.Units.smallSpacing
++                Kirigami.Icon {
++                    source: "network-wireless-signal-good"
++                    width: Kirigami.Units.iconSizes.smallMedium
++                    height: width
++                    color: "#FFFFFF"
++                }
++                Kirigami.Icon {
++                    source: "network-mobile-available"
++                    width: Kirigami.Units.iconSizes.smallMedium
++                    height: width
++                    color: "#FFFFFF"
++                }
++            }
++
++            Item { Layout.fillWidth: true }
++
++            Rectangle {
++                width: Kirigami.Units.iconSizes.smallMedium + Kirigami.Units.smallSpacing
++                height: width
++                radius: width / 2
++                color: Qt.rgba(1,1,1,0.10)
++                border.width: 1
++                border.color: Qt.rgba(1,1,1,0.12)
++                Kirigami.Icon {
++                    anchors.centerIn: parent
++                    source: "settings-configure"
++                    width: Kirigami.Units.iconSizes.small
++                    height: width
++                    color: "#FFFFFF"
++                }
++                TapHandler {
++                    onTapped: {
++                        actionDrawer.close();
++                        Qt.openUrlExternally("settings://");
++                    }
++                }
++            }
++        }
++
 +        // Blok Utama (atas)
          ColumnLayout {
 +            id: topBlock
@@ -188,71 +251,17 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                }
 +            }
 +
-+            // Baris 2: Brightness (kiri) + Music (tengah) + Volume (kanan), tinggi sama
++            // Baris 2: Music (kotak) + Brightness + Volume bersebelahan (lebih tinggi)
 +            RowLayout {
 +                Layout.fillWidth: true
-+                Layout.preferredHeight: Kirigami.Units.gridUnit * 8
++                Layout.preferredHeight: Kirigami.Units.gridUnit * 9
 +                spacing: Kirigami.Units.smallSpacing
 +
-+                // Brightness capsule (kiri)
-+                Item {
-+                    id: brightnessItem
-+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 4
-+                    Layout.minimumWidth: Kirigami.Units.gridUnit * 3.5
-+                    Layout.fillHeight: true
-+
-+                    property double brightnessPressedValue: 1
-+                    Behavior on brightnessPressedValue {
-+                        NumberAnimation { duration: Kirigami.Units.longDuration * 2; easing.type: Easing.InOutQuad }
-+                    }
-+
-+                    ScreenBrightness.ScreenBrightnessUtil {
-+                        id: screenBrightness
-+                    }
-+
-+                    Hyper.LiquidSlider {
-+                        id: brightnessSlider
-+                        anchors.fill: parent
-+                        iconSource: "high-brightness"
-+                        minimumValue: 1
-+                        maximumValue: screenBrightness.maxBrightness
-+                        value: screenBrightness.brightness
-+                        onMoved: function(newValue) {
-+                            screenBrightness.brightness = newValue;
-+                        }
-+                    }
- 
-+                    Timer {
-+                        id: brightnessPressedTimer
-+                        interval: 100
-+                        repeat: false
-+                        onTriggered: {
-+                            if (brightnessSlider.pressed) brightnessItem.brightnessPressedValue = 0;
-+                        }
-+                    }
-+                    Connections {
-+                        target: brightnessSlider
-+                        function onPressedChanged() {
-+                            if (brightnessSlider.pressed) {
-+                                brightnessPressedTimer.restart();
-+                            } else {
-+                                brightnessPressedTimer.stop();
-+                                brightnessItem.brightnessPressedValue = 1;
-+                            }
-+                        }
-+                    }
-+                    Timer {
-+                        interval: 0
-+                        running: true
-+                        repeat: false
-+                        onTriggered: brightnessSlider.value = Qt.binding(() => screenBrightness.brightness)
-+                    }
-+                }
-+
-+                // Music player card (tengah, mengisi sisa ruang)
++                // Music player card (kotak, mengikuti tinggi slider)
 +                Rectangle {
 +                    id: musicCard
-+                    Layout.fillWidth: true
++                    Layout.preferredWidth: Kirigami.Units.gridUnit * 9
++                    Layout.minimumWidth: Kirigami.Units.gridUnit * 7
 +                    Layout.fillHeight: true
 +                    radius: 22
 +                    color: Qt.rgba(1,1,1,0.08)
@@ -305,11 +314,66 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                    }
 +                }
 +
-+                // Volume capsule (kanan)
++                // Brightness capsule
++                Item {
++                    id: brightnessItem
++                    Layout.fillWidth: true
++                    Layout.minimumWidth: Kirigami.Units.gridUnit * 3.8
++                    Layout.fillHeight: true
++
++                    property double brightnessPressedValue: 1
++                    Behavior on brightnessPressedValue {
++                        NumberAnimation { duration: Kirigami.Units.longDuration * 2; easing.type: Easing.InOutQuad }
++                    }
++
++                    ScreenBrightness.ScreenBrightnessUtil {
++                        id: screenBrightness
++                    }
++
++                    Hyper.LiquidSlider {
++                        id: brightnessSlider
++                        anchors.fill: parent
++                        iconSource: "high-brightness"
++                        minimumValue: 1
++                        maximumValue: screenBrightness.maxBrightness
++                        value: screenBrightness.brightness
++                        onMoved: function(newValue) {
++                            screenBrightness.brightness = newValue;
++                        }
++                    }
++
++                    Timer {
++                        id: brightnessPressedTimer
++                        interval: 100
++                        repeat: false
++                        onTriggered: {
++                            if (brightnessSlider.pressed) brightnessItem.brightnessPressedValue = 0;
++                        }
++                    }
++                    Connections {
++                        target: brightnessSlider
++                        function onPressedChanged() {
++                            if (brightnessSlider.pressed) {
++                                brightnessPressedTimer.restart();
++                            } else {
++                                brightnessPressedTimer.stop();
++                                brightnessItem.brightnessPressedValue = 1;
++                            }
++                        }
++                    }
++                    Timer {
++                        interval: 0
++                        running: true
++                        repeat: false
++                        onTriggered: brightnessSlider.value = Qt.binding(() => screenBrightness.brightness)
++                    }
++                }
++
++                // Volume capsule (bersebelahan dengan brightness)
 +                Item {
 +                    id: volumeItem
-+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 4
-+                    Layout.minimumWidth: Kirigami.Units.gridUnit * 3.5
++                    Layout.fillWidth: true
++                    Layout.minimumWidth: Kirigami.Units.gridUnit * 3.8
 +                    Layout.fillHeight: true
 +
 +                    Hyper.LiquidSlider {
@@ -327,7 +391,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                            else if (newValue > 0 && PreferredDevice.sink.muted) PreferredDevice.sink.muted = false;
 +                        }
 +                    }
-+
+ 
 +                    Connections {
 +                        target: PreferredDevice.sink
 +                        function onVolumeChanged() {
@@ -361,7 +425,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                      delegate: Flow {
                          id: flow
                          spacing: 0
-@@ -151,7 +345,7 @@
+@@ -151,7 +394,7 @@
                              model: QS.PaginateModel {
                                  sourceModel: quickSettingsModel
                                  pageSize: root.pageSize
@@ -370,7 +434,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                              }
                              delegate: MobileShell.BaseItem {
                                  required property var modelData
-@@ -188,7 +382,6 @@
+@@ -188,7 +431,6 @@
                  Layout.leftMargin: Kirigami.Units.smallSpacing
                  Layout.rightMargin: Kirigami.Units.smallSpacing
  
@@ -378,7 +442,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                  Layout.maximumHeight: active ? item.implicitHeight : 0
  
                  active: swipeView.count > 1 ? true: false
-@@ -210,15 +403,6 @@
+@@ -210,15 +452,6 @@
                  }
              }
          }
