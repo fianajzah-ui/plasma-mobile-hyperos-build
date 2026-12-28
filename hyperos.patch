@@ -1,0 +1,408 @@
+diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawer.qml /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawer.qml
+--- /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-04-07 14:57:57.000000000 +0700
++++ /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-12-28 21:34:18.016637111 +0700
+@@ -110,6 +110,17 @@
+         Landscape
+     }
+ 
++    enum DrawerContent {
++        Notifications = 0,
++        QuickSettings
++    }
++
++    /**
++     * Which content to show when the drawer opens (HyperOS-style split).
++     * Left pull => Notifications, Right pull => QuickSettings.
++     */
++    property int drawerMode: ActionDrawer.DrawerContent.QuickSettings
++
+     /**
+      * Emitted when the drawer has closed.
+      */
+diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml
+--- /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-04-07 14:57:57.000000000 +0700
++++ /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-28 21:34:24.542863861 +0700
+@@ -34,11 +34,13 @@
+     }
+ 
+     function startSwipeWithPoint(point) {
+-        // if the user swiped from the top left, otherwise it's from the top right
++        // HyperOS-style split: left = notifications, right = control center
+         if (point.x < root.width / 2) {
+-            actionDrawer.openToPinnedMode = ShellSettings.Settings.actionDrawerTopLeftMode == ShellSettings.Settings.Pinned;
++            actionDrawer.drawerMode = ActionDrawer.DrawerContent.Notifications;
++            actionDrawer.openToPinnedMode = false;
+         } else {
+-            actionDrawer.openToPinnedMode = ShellSettings.Settings.actionDrawerTopRightMode == ShellSettings.Settings.Pinned;
++            actionDrawer.drawerMode = ActionDrawer.DrawerContent.QuickSettings;
++            actionDrawer.openToPinnedMode = false;
+         }
+ 
+         startSwipe();
+diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml
+--- /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-04-07 14:57:57.000000000 +0700
++++ /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-28 21:34:56.172509398 +0700
+@@ -31,6 +31,10 @@
+ 
+     readonly property alias brightnessPressedValue: quickSettings.brightnessPressedValue
+ 
++    readonly property bool isPortrait: root.actionDrawer.mode == MobileShell.ActionDrawer.Portrait
++    readonly property bool showNotifications: !isPortrait || actionDrawer.drawerMode === 0
++    readonly property bool showQuickSettings: !isPortrait || actionDrawer.drawerMode === 1
++
+     function applyMinMax(val) {
+         return Math.max(0, Math.min(1, val));
+     }
+@@ -101,7 +105,7 @@
+             id: toolButtons
+             height: visible ? spacer.height + toolLayout.height + toolLayout.anchors.topMargin + toolLayout.anchors.bottomMargin : 0
+ 
+-            visible: actionDrawer.intendedToBeVisible
++            visible: actionDrawer.intendedToBeVisible && root.showNotifications
+             opacity: Math.max(0, Math.min(root.brightnessPressedValue, actionDrawer.offsetResistance / root.minimizedQuickSettingsOffset))
+ 
+             anchors {
+@@ -159,12 +163,13 @@
+     // separated from the main drawer ui swipe area to prevent scrolling conflicts
+     NotificationDrawer {
+         id: notificationDrawer
++        visible: root.showNotifications
+ 
+         swipeArea: swipeAreaPortrait
+         actionDrawer: root.actionDrawer
+         mediaControlsWidget: root.mediaControlsWidget
+         contentContainer: root
+-        opacity: Math.max(0, Math.min(root.brightnessPressedValue, actionDrawer.offsetResistance / root.minimizedQuickSettingsOffset))
++        opacity: visible ? Math.max(0, Math.min(root.brightnessPressedValue, actionDrawer.offsetResistance / root.minimizedQuickSettingsOffset)) : 0
+ 
+         anchors {
+             top: parent.top
+@@ -207,6 +212,7 @@
+     // Layout that switches between landscape and portrait mode
+     Loader {
+         id: contentContainerLoader
++        visible: root.showQuickSettings
+ 
+         Layout.fillWidth: true
+         Layout.fillHeight: true
+diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml
+--- /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-04-07 14:57:57.000000000 +0700
++++ /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-28 21:35:19.827616724 +0700
+@@ -24,7 +24,7 @@
+     property alias notificationWidget: notificationWidget
+     property real contentY: notificationWidget.listView.contentY
+ 
+-    property real topPadding: actionDrawer.mode == MobileShell.ActionDrawer.Portrait ? Kirigami.Units.largeSpacing : date.y + date.height + Kirigami.Units.smallSpacing * 6
++    property real topPadding: actionDrawer.mode == MobileShell.ActionDrawer.Portrait ? (date.y + date.height + Kirigami.Units.smallSpacing * 4) : (date.y + date.height + Kirigami.Units.smallSpacing * 6)
+     property real topMargin: actionDrawer.mode == MobileShell.ActionDrawer.Portrait ? actionDrawer.offsetResistance + 1 : 0
+ 
+     readonly property real minWidthHeight: Math.min(actionDrawer.width, actionDrawer.height)
+@@ -150,11 +150,11 @@
+ 
+     }
+ 
+-    // time and date displayed in landscape mode
++    // time and date displayed (big clock)
+     Item {
+         id: landscapeModeHeader
+         anchors.fill: parent
+-        visible: actionDrawer.mode != MobileShell.ActionDrawer.Portrait
++        visible: true
+ 
+         transform: [
+             Translate {
+diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
+--- /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
++++ /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-28 21:37:05.212327065 +0700
+@@ -15,6 +15,8 @@
+ import org.kde.plasma.components 3.0 as PlasmaComponents
+ import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
+ import org.kde.kirigami as Kirigami
++import org.kde.plasma.private.volume
++import org.kde.plasma.private.mobileshell.screenbrightnessplugin as ScreenBrightness
+ 
+ /**
+  * Quick settings elements layout, change the height to clip.
+@@ -123,6 +125,41 @@
+         anchors.left: parent.left
+         anchors.right: parent.right
+ 
++        // Big primary toggles (HyperOS-style 2x1)
++        RowLayout {
++            Layout.fillWidth: true
++            Layout.leftMargin: Kirigami.Units.smallSpacing
++            Layout.rightMargin: Kirigami.Units.smallSpacing
++            Layout.topMargin: Kirigami.Units.smallSpacing
++            Layout.preferredHeight: Kirigami.Units.gridUnit * 4.5
++            spacing: Kirigami.Units.smallSpacing
++
++            Repeater {
++                model: QS.PaginateModel {
++                    sourceModel: root.quickSettingsModel
++                    pageSize: 2
++                    firstItem: 0
++                }
++                delegate: MobileShell.BaseItem {
++                    required property var modelData
++                    Layout.fillWidth: true
++                    Layout.fillHeight: true
++                    padding: Kirigami.Units.smallSpacing
++
++                    contentItem: QuickSettingsFullDelegate {
++                        restrictedPermissions: actionDrawer.restrictedPermissions
++                        text: modelData.text
++                        status: modelData.status
++                        icon: modelData.icon
++                        enabled: modelData.enabled
++                        settingsCommand: modelData.settingsCommand
++                        toggleFunction: modelData.toggle
++                        onCloseRequested: { actionDrawer.close(); }
++                    }
++                }
++            }
++        }
++
+         // Quick settings view
+         ColumnLayout {
+             Layout.fillWidth: true
+@@ -140,7 +177,7 @@
+                 Layout.preferredHeight: rowCount * rowHeight
+ 
+                 Repeater {
+-                    model: Math.ceil(quickSettingsCount / pageSize)
++                    model: Math.max(1, Math.ceil(Math.max(0, quickSettingsCount - 2) / pageSize))
+                     delegate: Flow {
+                         id: flow
+                         spacing: 0
+@@ -151,7 +188,7 @@
+                             model: QS.PaginateModel {
+                                 sourceModel: quickSettingsModel
+                                 pageSize: root.pageSize
+-                                firstItem: pageSize * flow.index
++                                firstItem: 2 + (pageSize * flow.index)
+                             }
+                             delegate: MobileShell.BaseItem {
+                                 required property var modelData
+@@ -211,13 +248,143 @@
+             }
+         }
+ 
+-        // Brightness slider
+-        BrightnessItem {
+-            id: brightnessItem
+-            Layout.bottomMargin: Kirigami.Units.smallSpacing * 2
+-            Layout.leftMargin: Kirigami.Units.smallSpacing
+-            Layout.rightMargin: Kirigami.Units.smallSpacing
++        // Vertical capsule sliders (HyperOS-style): Brightness + Volume
++        RowLayout {
++            id: slidersRow
+             Layout.fillWidth: true
++            Layout.leftMargin: Kirigami.Units.largeSpacing
++            Layout.rightMargin: Kirigami.Units.largeSpacing
++            Layout.bottomMargin: Kirigami.Units.smallSpacing * 2
++            Layout.topMargin: Kirigami.Units.smallSpacing
++            Layout.preferredHeight: Kirigami.Units.gridUnit * 10
++            spacing: Kirigami.Units.largeSpacing
++
++            // Brightness
++            Item {
++                id: brightnessItem
++                Layout.fillWidth: true
++                Layout.fillHeight: true
++
++                property double brightnessPressedValue: 1
++                Behavior on brightnessPressedValue {
++                    NumberAnimation { duration: Kirigami.Units.longDuration * 2; easing.type: Easing.InOutQuad }
++                }
++
++                ScreenBrightness.ScreenBrightnessUtil {
++                    id: screenBrightness
++                }
++
++                Rectangle {
++                    anchors.fill: parent
++                    radius: 28
++                    color: Qt.rgba(1,1,1,0.08)
++                    border.width: 1
++                    border.color: Qt.rgba(1,1,1,0.10)
++                }
++
++                ColumnLayout {
++                    anchors.fill: parent
++                    anchors.margins: Kirigami.Units.smallSpacing * 2
++                    spacing: Kirigami.Units.smallSpacing
++
++                    PlasmaComponents.Slider {
++                        id: brightnessSlider
++                        Layout.fillHeight: true
++                        Layout.alignment: Qt.AlignHCenter
++                        orientation: Qt.Vertical
++                        from: 1
++                        to: screenBrightness.maxBrightness
++                        value: screenBrightness.brightness
++                        onMoved: screenBrightness.brightness = value
++
++                        onPressedChanged: {
++                            if (pressed) {
++                                brightnessPressedTimer.restart();
++                            } else {
++                                brightnessPressedTimer.stop();
++                                brightnessItem.brightnessPressedValue = 1;
++                            }
++                        }
++
++                        Timer {
++                            id: brightnessPressedTimer
++                            interval: 100
++                            repeat: false
++                            onTriggered: {
++                                if (brightnessSlider.pressed) {
++                                    brightnessItem.brightnessPressedValue = 0;
++                                }
++                            }
++                        }
++                        Timer {
++                            interval: 0
++                            running: true
++                            repeat: false
++                            onTriggered: brightnessSlider.value = Qt.binding(() => screenBrightness.brightness)
++                        }
++                    }
++
++                    Kirigami.Icon {
++                        Layout.alignment: Qt.AlignHCenter
++                        Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
++                        Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
++                        source: "high-brightness"
++                    }
++                }
++            }
++
++            // Volume
++            Item {
++                id: volumeItem
++                Layout.fillWidth: true
++                Layout.fillHeight: true
++
++                Rectangle {
++                    anchors.fill: parent
++                    radius: 28
++                    color: Qt.rgba(1,1,1,0.08)
++                    border.width: 1
++                    border.color: Qt.rgba(1,1,1,0.10)
++                }
++
++                ColumnLayout {
++                    anchors.fill: parent
++                    anchors.margins: Kirigami.Units.smallSpacing * 2
++                    spacing: Kirigami.Units.smallSpacing
++
++                    PlasmaComponents.Slider {
++                        id: volumeSlider
++                        Layout.fillHeight: true
++                        Layout.alignment: Qt.AlignHCenter
++                        orientation: Qt.Vertical
++                        from: PulseAudio.MinimalVolume
++                        to: PulseAudio.NormalVolume
++                        value: PreferredDevice.sink ? PreferredDevice.sink.volume : 0
++                        enabled: PreferredDevice.sink !== null
++
++                        onMoved: {
++                            if (!PreferredDevice.sink) return;
++                            PreferredDevice.sink.volume = value;
++                            if (value <= 0 && !PreferredDevice.sink.muted) PreferredDevice.sink.muted = true;
++                            else if (value > 0 && PreferredDevice.sink.muted) PreferredDevice.sink.muted = false;
++                        }
++
++                        Connections {
++                            target: PreferredDevice.sink
++                            function onVolumeChanged() {
++                                if (!volumeSlider.pressed && PreferredDevice.sink) volumeSlider.value = PreferredDevice.sink.volume;
++                            }
++                        }
++                    }
++
++                    Kirigami.Icon {
++                        Layout.alignment: Qt.AlignHCenter
++                        Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
++                        Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
++                        source: (PreferredDevice.sink && PreferredDevice.sink.muted) ? "audio-volume-muted" : "audio-volume-high"
++                    }
++                }
++            }
+         }
+     }
+ 
+diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml
+--- /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-04-07 14:57:57.000000000 +0700
++++ /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-28 21:36:13.050035505 +0700
+@@ -63,12 +63,16 @@
+     background: Item {
+         opacity: brightnessPressedValue
+ 
+-        MobileShell.PanelBackground {
++        Rectangle {
+             id: background
+             anchors.fill: parent
+             anchors.bottomMargin: shadow.height
+-            panelType: MobileShell.PanelBackground.PanelType.Flat
+-            radius: 0
++            anchors.leftMargin: Kirigami.Units.smallSpacing
++            anchors.rightMargin: Kirigami.Units.smallSpacing
++            radius: 28
++            color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, 0.72)
++            border.width: 1
++            border.color: Qt.rgba(1, 1, 1, 0.12)
+ 
+             Kirigami.Theme.inherit: false
+             Kirigami.Theme.colorSet: Kirigami.Theme.Window
+@@ -76,15 +80,8 @@
+ 
+         Rectangle {
+             id: separator
+-            anchors.bottom: background.bottom
+-            anchors.left: parent.left
+-            anchors.right: parent.right
+-            antialiasing: true
+-
+-            // Only show separator on dark background
+-            visible: (Kirigami.ColorUtils.brightnessForColor(background.panelColor)) === Kirigami.ColorUtils.Dark ? 1 : 0
+-            height: 1
+-            color: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.textColor, Kirigami.Theme.backgroundColor, 0.9)
++            visible: false
++            height: 0
+         }
+ 
+         Rectangle {
+diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml
+--- /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-04-07 14:57:57.000000000 +0700
++++ /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-28 21:35:49.105468158 +0700
+@@ -33,22 +33,22 @@
+             anchors.right: parent.right
+             height: parent.height
+ 
+-            radius: Kirigami.Units.cornerRadius
++            radius: 20
+             color: Qt.rgba(0, 0, 0, 0.075)
+         }
+ 
+-        // background color
++        // background color (HyperOS frosted glass)
+         Rectangle {
+             anchors.fill: parent
+-            radius: Kirigami.Units.cornerRadius
++            radius: 20
+             border.pixelAligned: false
+             border.width: 1
+-            border.color: root.enabled ? root.enabledButtonBorderColor : root.disabledButtonBorderColor
++            border.color: root.enabled ? Qt.rgba(1,1,1,0.22) : Qt.rgba(1,1,1,0.10)
+             color: {
+                 if (root.enabled) {
+-                    return mouseArea.pressed ? root.enabledButtonPressedColor : root.enabledButtonColor
++                    return mouseArea.pressed ? Qt.rgba(0.35, 0.65, 1.0, 0.45) : Qt.rgba(0.25, 0.55, 1.0, 0.32)
+                 } else {
+-                    return mouseArea.pressed ? root.disabledButtonPressedColor : root.disabledButtonColor
++                    return mouseArea.pressed ? Qt.rgba(1,1,1,0.14) : Qt.rgba(1,1,1,0.08)
+                 }
+             }
+         }

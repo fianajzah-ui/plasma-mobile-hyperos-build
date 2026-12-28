@@ -1,0 +1,77 @@
+name: Build plasma-mobile HyperOS .deb
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    container:
+      image: ubuntu:resolute
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Enable deb-src and install build deps
+        shell: bash
+        run: |
+          set -euxo pipefail
+          export DEBIAN_FRONTEND=noninteractive
+          sed -i 's/^Types: deb/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources || true
+          # fallback for old-style sources
+          if [ -f /etc/apt/sources.list ] && ! grep -q '^deb-src' /etc/apt/sources.list; then
+            grep '^deb ' /etc/apt/sources.list | sed 's/^deb /deb-src /' >> /etc/apt/sources.list || true
+          fi
+          apt-get update
+          apt-get install -y devscripts build-essential dpkg-dev fakeroot git ca-certificates curl xz-utils
+          apt-get build-dep -y plasma-mobile
+
+      - name: Get source
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p /work/src
+          cd /work/src
+          apt-get source plasma-mobile=6.6.4-0ubuntu1
+          ls -la
+
+      - name: Apply patch
+        shell: bash
+        run: |
+          set -euxo pipefail
+          cd /work/src/plasma-mobile-6.6.4
+          patch -p1 < "$GITHUB_WORKSPACE/hyperos.patch"
+          # bump version
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get install -y devscripts
+          dch --local hyperos "HyperOS-style action drawer: split pull-down, glass/rounded quicksettings, vertical brightness/volume sliders."
+          dch --release --distribution resolute "Local HyperOS patch build."
+          head -n 20 debian/changelog
+
+      - name: Build
+        shell: bash
+        run: |
+          set -euxo pipefail
+          cd /work/src/plasma-mobile-6.6.4
+          dpkg-buildpackage -us -uc -b -j"$(nproc)"
+          cd /work/src
+          ls -lh *.deb || true
+
+      - name: Collect artifacts
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p /work/out
+          cp /work/src/*.deb /work/out/
+          cp "$GITHUB_WORKSPACE/hyperos.patch" /work/out/
+          cd /work/out
+          sha256sum * > SHA256SUMS
+          ls -lh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: plasma-mobile-hyperos-arm64
+          path: /work/out/*
