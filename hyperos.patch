@@ -1376,18 +1376,20 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleIte
 +    }
 +}
 --- a/components/mobileshell/CMakeLists.txt	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/CMakeLists.txt	2026-12-28 22:57:21.133797507 +0700
-@@ -140,6 +140,13 @@
-     qml/actiondrawer/private/NotificationDrawer.qml
-     qml/actiondrawer/private/PortraitContentContainer.qml
++++ b/components/mobileshell/CMakeLists.txt	2026-12-29 01:31:57.283765733 +0700
+@@ -142,6 +142,15 @@
      PATH actiondrawer/private
-+
+ )
+ 
++ecm_target_qml_sources(mobileshellplugin SOURCES
 +    qml/actiondrawer/quicksettings/GlassCard.qml
 +    qml/actiondrawer/quicksettings/LiquidSlider.qml
 +    qml/actiondrawer/quicksettings/QuickToggleItem.qml
 +    qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml
 +    qml/actiondrawer/quicksettings/HyperControlCenter.qml
 +    PATH actiondrawer/quicksettings
- )
++)
++
  
- 
+ target_link_libraries(mobileshellplugin
+     PUBLIC
