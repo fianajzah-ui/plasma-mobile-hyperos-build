@@ -113,7 +113,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.q
              Translate {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 05:49:48.036877693 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 06:47:16.599176548 +0700
 @@ -15,6 +15,9 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -163,9 +163,9 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +        // Header control center: indikator kiri, tombol settings kanan
 +        RowLayout {
 +            Layout.fillWidth: true
-+            Layout.leftMargin: Kirigami.Units.largeSpacing
-+            Layout.rightMargin: Kirigami.Units.largeSpacing
-+            Layout.topMargin: Kirigami.Units.smallSpacing
++            Layout.leftMargin: Kirigami.Units.gridUnit
++            Layout.rightMargin: Kirigami.Units.gridUnit
++            Layout.topMargin: Kirigami.Units.mediumSpacing
 +            spacing: Kirigami.Units.smallSpacing
 +
 +            RowLayout {
@@ -174,13 +174,13 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                    source: "network-wireless-signal-good"
 +                    width: Kirigami.Units.iconSizes.smallMedium
 +                    height: width
-+                    color: "#FFFFFF"
++                    color: "#222222"
 +                }
 +                Kirigami.Icon {
 +                    source: "network-mobile-available"
 +                    width: Kirigami.Units.iconSizes.smallMedium
 +                    height: width
-+                    color: "#FFFFFF"
++                    color: "#222222"
 +                }
 +            }
 +
@@ -190,15 +190,15 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                width: Kirigami.Units.iconSizes.smallMedium + Kirigami.Units.smallSpacing
 +                height: width
 +                radius: width / 2
-+                color: Qt.rgba(1,1,1,0.10)
++                color: Qt.rgba(1,1,1,0.55)
 +                border.width: 1
-+                border.color: Qt.rgba(1,1,1,0.12)
++                border.color: Qt.rgba(1,1,1,0.55)
 +                Kirigami.Icon {
 +                    anchors.centerIn: parent
 +                    source: "settings-configure"
 +                    width: Kirigami.Units.iconSizes.small
 +                    height: width
-+                    color: "#FFFFFF"
++                    color: "#222222"
 +                }
 +                TapHandler {
 +                    onTapped: {
@@ -214,16 +214,16 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +            id: topBlock
              Layout.fillWidth: true
 -            Layout.minimumHeight: rowCount * rowHeight
-+            Layout.leftMargin: Kirigami.Units.smallSpacing
-+            Layout.rightMargin: Kirigami.Units.smallSpacing
-+            Layout.topMargin: Kirigami.Units.smallSpacing
-+            spacing: Kirigami.Units.smallSpacing
++            Layout.leftMargin: Kirigami.Units.gridUnit
++            Layout.rightMargin: Kirigami.Units.gridUnit
++            Layout.topMargin: Kirigami.Units.mediumSpacing
++            spacing: 14
 +
 +            // Baris 1: Wi-Fi dan Mobile Data bersebelahan
 +            RowLayout {
 +                Layout.fillWidth: true
 +                Layout.preferredHeight: Kirigami.Units.gridUnit * 4.2
-+                spacing: Kirigami.Units.smallSpacing
++                spacing: 14
 +
 +                Repeater {
 +                    model: QS.PaginateModel {
@@ -265,9 +265,9 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                    Layout.maximumWidth: height
 +                    Layout.fillHeight: true
 +                    radius: 22
-+                    color: Qt.rgba(1,1,1,0.08)
++                    color: Qt.rgba(1,1,1,0.55)
 +                    border.width: 1
-+                    border.color: Qt.rgba(1,1,1,0.10)
++                    border.color: Qt.rgba(1,1,1,0.55)
 +                    clip: true
 +
 +                    ColumnLayout {
@@ -298,7 +298,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                        PlasmaComponents.Label {
 +                            Layout.fillWidth: true
 +                            text: i18n("No media playing")
-+                            color: Qt.rgba(1,1,1,0.85)
++                            color: "#222222"
 +                            font.weight: Font.DemiBold
 +                            elide: Text.ElideRight
 +                            horizontalAlignment: Text.AlignHCenter
@@ -308,9 +308,9 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                            Layout.alignment: Qt.AlignHCenter
 +                            spacing: Kirigami.Units.largeSpacing
 +
-+                            Kirigami.Icon { source: "media-skip-backward"; width: Kirigami.Units.iconSizes.smallMedium; height: width; color: "#FFFFFF" }
-+                            Kirigami.Icon { source: "media-playback-start"; width: Kirigami.Units.iconSizes.smallMedium; height: width; color: "#FFFFFF" }
-+                            Kirigami.Icon { source: "media-skip-forward"; width: Kirigami.Units.iconSizes.smallMedium; height: width; color: "#FFFFFF" }
++                            Kirigami.Icon { source: "media-skip-backward"; width: Kirigami.Units.iconSizes.smallMedium; height: width; color: "#333333" }
++                            Kirigami.Icon { source: "media-playback-start"; width: Kirigami.Units.iconSizes.smallMedium; height: width; color: "#333333" }
++                            Kirigami.Icon { source: "media-skip-forward"; width: Kirigami.Units.iconSizes.smallMedium; height: width; color: "#333333" }
 +                        }
 +                    }
 +                }
@@ -369,7 +369,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                        onTriggered: brightnessSlider.value = Qt.binding(() => screenBrightness.brightness)
 +                    }
 +                }
-+
+ 
 +                // Volume capsule (lebih lebar, panjang)
 +                Item {
 +                    id: volumeItem
@@ -392,7 +392,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                            else if (newValue > 0 && PreferredDevice.sink.muted) PreferredDevice.sink.muted = false;
 +                        }
 +                    }
- 
++
 +                    Connections {
 +                        target: PreferredDevice.sink
 +                        function onVolumeChanged() {
@@ -407,9 +407,9 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +        ColumnLayout {
 +            Layout.fillWidth: true
 +            Layout.minimumHeight: rowCount * rowHeight
-+            Layout.leftMargin: Kirigami.Units.smallSpacing
-+            Layout.rightMargin: Kirigami.Units.smallSpacing
-+            Layout.topMargin: Kirigami.Units.smallSpacing
++            Layout.leftMargin: Kirigami.Units.gridUnit
++            Layout.rightMargin: Kirigami.Units.gridUnit
++            Layout.topMargin: Kirigami.Units.mediumSpacing
              opacity: brightnessPressedValue
  
              SwipeView {
@@ -431,7 +431,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
  
                          required property int index
  
-@@ -151,14 +396,14 @@
+@@ -151,27 +396,76 @@
                              model: QS.PaginateModel {
                                  sourceModel: quickSettingsModel
                                  pageSize: root.pageSize
@@ -444,11 +444,85 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                                  height: root.rowHeight
                                  width: root.columnWidth
 -                                padding: Kirigami.Units.smallSpacing
-+                                padding: Kirigami.Units.smallSpacing * 0.8
+-
+-                                contentItem: QuickSettingsFullDelegate {
+-                                    restrictedPermissions: actionDrawer.restrictedPermissions
++                                padding: 2
  
-                                 contentItem: QuickSettingsFullDelegate {
-                                     restrictedPermissions: actionDrawer.restrictedPermissions
-@@ -188,7 +433,6 @@
+-                                    text: modelData.text
+-                                    status: modelData.status
+-                                    icon: modelData.icon
+-                                    enabled: modelData.enabled
+-                                    settingsCommand: modelData.settingsCommand
+-                                    toggleFunction: modelData.toggle
+-
+-                                    onCloseRequested: {
+-                                        actionDrawer.close();
++                                contentItem: Item {
++                                    id: gridDelegate
++                                    implicitWidth: parent.width
++                                    implicitHeight: parent.height
++
++                                    ColumnLayout {
++                                        anchors.fill: parent
++                                        spacing: 4
++
++                                        Rectangle {
++                                            id: iconBox
++                                            Layout.alignment: Qt.AlignHCenter
++                                            Layout.preferredWidth: Math.min(gridDelegate.width - 8, gridDelegate.height - labelText.implicitHeight - 10)
++                                            Layout.preferredHeight: Layout.preferredWidth
++                                            radius: 16
++                                            color: modelData.enabled ? Qt.rgba(0.30, 0.62, 1.0, 0.35) : Qt.rgba(1,1,1,0.55)
++                                            border.width: 1
++                                            border.color: modelData.enabled ? Qt.rgba(0.30, 0.62, 1.0, 0.35) : Qt.rgba(1,1,1,0.55)
++
++                                            Kirigami.Icon {
++                                                anchors.centerIn: parent
++                                                width: Kirigami.Units.iconSizes.smallMedium
++                                                height: width
++                                                source: modelData.icon
++                                                color: modelData.enabled ? "#1A1A1A" : "#333333"
++                                            }
++
++                                            MouseArea {
++                                                anchors.fill: parent
++                                                onClicked: {
++                                                    if (actionDrawer.restrictedPermissions) {
++                                                        actionDrawer.permissionsRequested();
++                                                        return;
++                                                    }
++                                                    modelData.toggle();
++                                                }
++                                                onPressAndHold: {
++                                                    if (actionDrawer.restrictedPermissions) {
++                                                        actionDrawer.permissionsRequested();
++                                                        return;
++                                                    }
++                                                    if (modelData.settingsCommand) {
++                                                        actionDrawer.close();
++                                                        modelData.settingsCommand();
++                                                    } else {
++                                                        modelData.toggle();
++                                                    }
++                                                }
++                                            }
++                                        }
++
++                                        Text {
++                                            id: labelText
++                                            Layout.fillWidth: true
++                                            text: modelData.text
++                                            color: "#222222"
++                                            font.pixelSize: 10
++                                            horizontalAlignment: Text.AlignHCenter
++                                            elide: Text.ElideRight
++                                            maximumLineCount: 1
++                                        }
+                                     }
+                                 }
+                             }
+@@ -188,7 +482,6 @@
                  Layout.leftMargin: Kirigami.Units.smallSpacing
                  Layout.rightMargin: Kirigami.Units.smallSpacing
  
@@ -456,7 +530,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                  Layout.maximumHeight: active ? item.implicitHeight : 0
  
                  active: swipeView.count > 1 ? true: false
-@@ -210,15 +454,6 @@
+@@ -210,15 +503,6 @@
                  }
              }
          }
@@ -474,8 +548,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
  }
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-29 05:50:01.080871908 +0700
-@@ -63,12 +63,16 @@
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-29 06:46:24.439719909 +0700
+@@ -63,12 +63,15 @@
      background: Item {
          opacity: brightnessPressedValue
  
@@ -485,17 +559,15 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.
              anchors.fill: parent
              anchors.bottomMargin: shadow.height
 -            panelType: MobileShell.PanelBackground.PanelType.Flat
--            radius: 0
-+            anchors.leftMargin: Kirigami.Units.smallSpacing
-+            anchors.rightMargin: Kirigami.Units.smallSpacing
-+            radius: 28
-+            color: Qt.rgba(1, 1, 1, 0.22) // white transparent frosted
-+            border.width: 1
-+            border.color: Qt.rgba(1, 1, 1, 0.35)
++            anchors.leftMargin: 0
++            anchors.rightMargin: 0
+             radius: 0
++            color: Qt.rgba(1, 1, 1, 0.18) // white transparent frosted, no rigid outer box
++            border.width: 0
  
              Kirigami.Theme.inherit: false
              Kirigami.Theme.colorSet: Kirigami.Theme.Window
-@@ -76,15 +80,8 @@
+@@ -76,15 +79,8 @@
  
          Rectangle {
              id: separator
@@ -515,36 +587,72 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.
          Rectangle {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-28 21:35:49.105468158 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-29 06:47:36.183403926 +0700
 @@ -33,22 +33,22 @@
              anchors.right: parent.right
              height: parent.height
  
 -            radius: Kirigami.Units.cornerRadius
-+            radius: 20
-             color: Qt.rgba(0, 0, 0, 0.075)
+-            color: Qt.rgba(0, 0, 0, 0.075)
++            radius: 24
++            color: Qt.rgba(0, 0, 0, 0.04)
          }
  
 -        // background color
-+        // background color (HyperOS frosted glass)
++        // background color (white frosted glass)
          Rectangle {
              anchors.fill: parent
 -            radius: Kirigami.Units.cornerRadius
-+            radius: 20
++            radius: 24
              border.pixelAligned: false
              border.width: 1
 -            border.color: root.enabled ? root.enabledButtonBorderColor : root.disabledButtonBorderColor
-+            border.color: root.enabled ? Qt.rgba(1,1,1,0.22) : Qt.rgba(1,1,1,0.10)
++            border.color: root.enabled ? Qt.rgba(0.30, 0.62, 1.0, 0.28) : Qt.rgba(1,1,1,0.55)
              color: {
                  if (root.enabled) {
 -                    return mouseArea.pressed ? root.enabledButtonPressedColor : root.enabledButtonColor
-+                    return mouseArea.pressed ? Qt.rgba(0.35, 0.65, 1.0, 0.45) : Qt.rgba(0.25, 0.55, 1.0, 0.32)
++                    return mouseArea.pressed ? Qt.rgba(0.35, 0.65, 1.0, 0.42) : Qt.rgba(0.40, 0.72, 1.0, 0.28)
                  } else {
 -                    return mouseArea.pressed ? root.disabledButtonPressedColor : root.disabledButtonColor
-+                    return mouseArea.pressed ? Qt.rgba(1,1,1,0.14) : Qt.rgba(1,1,1,0.08)
++                    return mouseArea.pressed ? Qt.rgba(1,1,1,0.72) : Qt.rgba(1,1,1,0.55)
                  }
              }
          }
+@@ -74,9 +74,10 @@
+             id: icon
+             anchors.top: parent.top
+             anchors.left: parent.left
+-            implicitWidth: Kirigami.Units.iconSizes.small
++            implicitWidth: Kirigami.Units.iconSizes.smallMedium
+             implicitHeight: width
+             source: root.icon
++            color: "#1F1F1F"
+         }
+ 
+         ColumnLayout {
+@@ -89,17 +90,19 @@
+             MobileShell.MarqueeLabel {
+                 Layout.fillWidth: true
+                 inputText: root.text
+-                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.75 // TODO base height off of size of delegate
++                textColor: "#1F1F1F"
++                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.9
+                 font.weight: Font.Bold
+             }
+ 
+             MobileShell.MarqueeLabel {
+                 // if no status is given, just use On/Off
+                 inputText: root.status ? root.status : (root.enabled ? i18n("On") : i18n("Off"))
+-                opacity: 0.6
++                textColor: "#444444"
++                opacity: 0.9
+ 
+                 Layout.fillWidth: true
+-                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.75
++                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.78
+             }
+         }
+     }
 diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml b/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml
 --- a/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml	1970-01-01 07:00:00.000000000 +0700
 +++ b/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml	2026-12-28 22:57:13.947712335 +0700
@@ -1071,7 +1179,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCe
 +}
 diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml
 --- a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	1970-01-01 07:00:00.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	2026-12-29 05:50:18.459797062 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	2026-12-29 06:47:48.420369209 +0700
 @@ -0,0 +1,210 @@
 +import QtQuick
 +import QtQuick.Layouts
@@ -1088,9 +1196,9 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.q
 +    property string iconSource: "brightness-high"
 +    property color fillColor: Qt.rgba(0.45, 0.82, 1.0, 0.45)
 +    property color backWaveColor: Qt.rgba(0.25, 0.70, 0.95, 0.30)
-+    property color capsuleColor: Qt.rgba(1, 1, 1, 0.10)
++    property color capsuleColor: Qt.rgba(1, 1, 1, 0.55)
 +    property color iconDarkColor: "#18181B"
-+    property color iconLightColor: "#FFFFFF"
++    property color iconLightColor: "#333333"
 +    property bool pressed: dragArea.pressed
 +    property real waveAmplitude: pressed ? 7.0 : 2.5
 +    property real cornerRadius: 24
@@ -1132,7 +1240,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.q
 +            radius: root.cornerRadius
 +            color: root.capsuleColor
 +            border.width: 1
-+            border.color: Qt.rgba(1, 1, 1, 0.10)
++            border.color: Qt.rgba(1, 1, 1, 0.55)
 +        }
 +
 +        // Water fill
@@ -1261,7 +1369,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.q
 +        radius: root.cornerRadius
 +        color: "transparent"
 +        border.width: 1
-+        border.color: Qt.rgba(1, 1, 1, 0.12)
++        border.color: Qt.rgba(1, 1, 1, 0.45)
 +    }
 +
 +    // Interaction
