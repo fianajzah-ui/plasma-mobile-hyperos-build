@@ -113,17 +113,18 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.q
              Translate {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-28 22:08:55.205912633 +0700
-@@ -15,6 +15,8 @@
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-28 23:01:03.361979687 +0700
+@@ -15,6 +15,9 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
  import org.kde.kirigami as Kirigami
 +import org.kde.plasma.private.volume
 +import org.kde.plasma.private.mobileshell.screenbrightnessplugin as ScreenBrightness
++import "../quicksettings" as Hyper
  
  /**
   * Quick settings elements layout, change the height to clip.
-@@ -29,12 +31,12 @@
+@@ -29,12 +32,12 @@
  
      required property QS.QuickSettingsModel quickSettingsModel
  
@@ -138,7 +139,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
      readonly property real fullHeight: fullView.implicitHeight
  
      readonly property real intendedColumnWidth: Kirigami.Units.gridUnit * 7
-@@ -122,25 +124,336 @@
+@@ -122,25 +125,166 @@
          anchors.top: minimizedView.bottom
          anchors.left: parent.left
          anchors.right: parent.right
@@ -195,7 +196,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                Layout.preferredWidth: 1
 +                spacing: Kirigami.Units.smallSpacing
 +
-+                // Brightness capsule
++                // Brightness capsule (modular)
 +                Item {
 +                    id: brightnessItem
 +                    Layout.fillWidth: true
@@ -212,130 +213,47 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                        id: screenBrightness
 +                    }
 +
-+                    property real briRatio: Math.max(0, Math.min(1, (screenBrightness.brightness - 1) / Math.max(1, screenBrightness.maxBrightness - 1)))
-+                    property bool briPressed: brightnessSlider.pressed
-+
-+                    Rectangle {
-+                        id: briCapsule
++                    Hyper.LiquidSlider {
++                        id: brightnessSlider
 +                        anchors.fill: parent
-+                        radius: 22
-+                        color: Qt.rgba(1,1,1,0.08)
-+                        border.width: 1
-+                        border.color: Qt.rgba(1,1,1,0.10)
-+                        clip: true
++                        iconSource: "high-brightness"
++                        minimumValue: 1
++                        maximumValue: screenBrightness.maxBrightness
++                        value: screenBrightness.brightness
++                        onMoved: function(newValue) {
++                            screenBrightness.brightness = newValue;
++                        }
++                    }
 +
-+                        Item {
-+                            anchors.fill: parent
-+                            clip: true
-+
-+                            Rectangle {
-+                                id: briFill
-+                                anchors.left: parent.left
-+                                anchors.right: parent.right
-+                                anchors.bottom: parent.bottom
-+                                height: parent.height * brightnessItem.briRatio
-+                                color: "#FFFFFF"
-+                            }
-+
-+                            Canvas {
-+                                id: briWave
-+                                anchors.left: parent.left
-+                                anchors.right: parent.right
-+                                height: Kirigami.Units.gridUnit * 1.2
-+                                y: briCapsule.height - briFill.height - height / 2
-+                                visible: brightnessItem.briRatio > 0.01
-+                                opacity: 0.95
-+
-+                                property real phase: 0
-+                                property real amplitude: brightnessItem.briPressed ? 6 : 2.5
-+                                Behavior on amplitude { NumberAnimation { duration: 180 } }
-+
-+                                onPhaseChanged: requestPaint()
-+                                onAmplitudeChanged: requestPaint()
-+                                onWidthChanged: requestPaint()
-+                                onHeightChanged: requestPaint()
-+                                onYChanged: requestPaint()
-+
-+                                onPaint: {
-+                                    var ctx = getContext("2d");
-+                                    ctx.clearRect(0, 0, width, height);
-+                                    function drawWave(offset, alpha, ampScale) {
-+                                        ctx.beginPath();
-+                                        ctx.moveTo(0, height);
-+                                        for (var x = 0; x <= width; x += 2) {
-+                                            var y = height/2 + Math.sin((x / width) * Math.PI * 2 + phase + offset) * amplitude * ampScale;
-+                                            ctx.lineTo(x, y);
-+                                        }
-+                                        ctx.lineTo(width, height);
-+                                        ctx.closePath();
-+                                        ctx.fillStyle = "rgba(255,255,255," + alpha + ")";
-+                                        ctx.fill();
-+                                    }
-+                                    drawWave(0, 0.55, 1.0);
-+                                    drawWave(1.4, 0.35, 0.8);
-+                                }
-+
-+                                NumberAnimation on phase {
-+                                    from: 0
-+                                    to: Math.PI * 2
-+                                    duration: 1800
-+                                    loops: Animation.Infinite
-+                                    running: root.actionDrawer && root.actionDrawer.intendedToBeVisible
-+                                }
++                    // keep brightnessPressedValue behavior for drawer fade
++                    Timer {
++                        id: brightnessPressedTimer
++                        interval: 100
++                        repeat: false
++                        onTriggered: {
++                            if (brightnessSlider.pressed) brightnessItem.brightnessPressedValue = 0;
++                        }
++                    }
++                    Connections {
++                        target: brightnessSlider
++                        function onPressedChanged() {
++                            if (brightnessSlider.pressed) {
++                                brightnessPressedTimer.restart();
++                            } else {
++                                brightnessPressedTimer.stop();
++                                brightnessItem.brightnessPressedValue = 1;
 +                            }
 +                        }
-+
-+                        PlasmaComponents.Slider {
-+                            id: brightnessSlider
-+                            anchors.fill: parent
-+                            anchors.margins: Kirigami.Units.smallSpacing
-+                            orientation: Qt.Vertical
-+                            from: 1
-+                            to: screenBrightness.maxBrightness
-+                            value: screenBrightness.brightness
-+                            onMoved: screenBrightness.brightness = value
-+                            opacity: 0.01
-+
-+                            onPressedChanged: {
-+                                if (pressed) {
-+                                    brightnessPressedTimer.restart();
-+                                } else {
-+                                    brightnessPressedTimer.stop();
-+                                    brightnessItem.brightnessPressedValue = 1;
-+                                }
-+                            }
-+
-+                            Timer {
-+                                id: brightnessPressedTimer
-+                                interval: 100
-+                                repeat: false
-+                                onTriggered: {
-+                                    if (brightnessSlider.pressed) {
-+                                        brightnessItem.brightnessPressedValue = 0;
-+                                    }
-+                                }
-+                            }
-+                            Timer {
-+                                interval: 0
-+                                running: true
-+                                repeat: false
-+                                onTriggered: brightnessSlider.value = Qt.binding(() => screenBrightness.brightness)
-+                            }
-+                        }
-+
-+                        Kirigami.Icon {
-+                            anchors.horizontalCenter: parent.horizontalCenter
-+                            anchors.bottom: parent.bottom
-+                            anchors.bottomMargin: Kirigami.Units.smallSpacing * 2
-+                            width: Kirigami.Units.iconSizes.smallMedium
-+                            height: width
-+                            source: "high-brightness"
-+                            color: brightnessItem.briRatio > 0.18 ? "#18181c" : "#FFFFFF"
-+                        }
++                    }
++                    Timer {
++                        interval: 0
++                        running: true
++                        repeat: false
++                        onTriggered: brightnessSlider.value = Qt.binding(() => screenBrightness.brightness)
 +                    }
 +                }
 +
-+                // Volume capsule
++                // Volume capsule (modular)
 +                Item {
 +                    id: volumeItem
 +                    Layout.fillWidth: true
@@ -343,113 +261,26 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                    Layout.minimumWidth: Kirigami.Units.gridUnit * 3
 +                    Layout.maximumWidth: Kirigami.Units.gridUnit * 4.5
 +
-+                    property real volRatio: PreferredDevice.sink ? Math.max(0, Math.min(1, (PreferredDevice.sink.volume - PulseAudio.MinimalVolume) / Math.max(1, PulseAudio.NormalVolume - PulseAudio.MinimalVolume))) : 0
-+                    property bool volPressed: volumeSlider.pressed
-+
-+                    Rectangle {
-+                        id: volCapsule
++                    Hyper.LiquidSlider {
++                        id: volumeSlider
 +                        anchors.fill: parent
-+                        radius: 22
-+                        color: Qt.rgba(1,1,1,0.08)
-+                        border.width: 1
-+                        border.color: Qt.rgba(1,1,1,0.10)
-+                        clip: true
-+
-+                        Item {
-+                            anchors.fill: parent
-+                            clip: true
-+
-+                            Rectangle {
-+                                id: volFill
-+                                anchors.left: parent.left
-+                                anchors.right: parent.right
-+                                anchors.bottom: parent.bottom
-+                                height: parent.height * volumeItem.volRatio
-+                                color: "#FFFFFF"
-+                            }
-+
-+                            Canvas {
-+                                id: volWave
-+                                anchors.left: parent.left
-+                                anchors.right: parent.right
-+                                height: Kirigami.Units.gridUnit * 1.2
-+                                y: volCapsule.height - volFill.height - height / 2
-+                                visible: volumeItem.volRatio > 0.01
-+                                opacity: 0.95
-+
-+                                property real phase: 0
-+                                property real amplitude: volumeItem.volPressed ? 6 : 2.5
-+                                Behavior on amplitude { NumberAnimation { duration: 180 } }
-+
-+                                onPhaseChanged: requestPaint()
-+                                onAmplitudeChanged: requestPaint()
-+                                onWidthChanged: requestPaint()
-+                                onHeightChanged: requestPaint()
-+                                onYChanged: requestPaint()
-+
-+                                onPaint: {
-+                                    var ctx = getContext("2d");
-+                                    ctx.clearRect(0, 0, width, height);
-+                                    function drawWave(offset, alpha, ampScale) {
-+                                        ctx.beginPath();
-+                                        ctx.moveTo(0, height);
-+                                        for (var x = 0; x <= width; x += 2) {
-+                                            var y = height/2 + Math.sin((x / width) * Math.PI * 2 + phase + offset) * amplitude * ampScale;
-+                                            ctx.lineTo(x, y);
-+                                        }
-+                                        ctx.lineTo(width, height);
-+                                        ctx.closePath();
-+                                        ctx.fillStyle = "rgba(255,255,255," + alpha + ")";
-+                                        ctx.fill();
-+                                    }
-+                                    drawWave(0, 0.55, 1.0);
-+                                    drawWave(1.4, 0.35, 0.8);
-+                                }
-+
-+                                NumberAnimation on phase {
-+                                    from: 0
-+                                    to: Math.PI * 2
-+                                    duration: 1800
-+                                    loops: Animation.Infinite
-+                                    running: root.actionDrawer && root.actionDrawer.intendedToBeVisible
-+                                }
-+                            }
++                        iconSource: (PreferredDevice.sink && PreferredDevice.sink.muted) ? "audio-volume-muted" : "audio-volume-high"
++                        minimumValue: PulseAudio.MinimalVolume
++                        maximumValue: PulseAudio.NormalVolume
++                        value: PreferredDevice.sink ? PreferredDevice.sink.volume : 0
++                        enabled: PreferredDevice.sink !== null
++                        onMoved: function(newValue) {
++                            if (!PreferredDevice.sink) return;
++                            PreferredDevice.sink.volume = newValue;
++                            if (newValue <= 0 && !PreferredDevice.sink.muted) PreferredDevice.sink.muted = true;
++                            else if (newValue > 0 && PreferredDevice.sink.muted) PreferredDevice.sink.muted = false;
 +                        }
++                    }
 +
-+                        PlasmaComponents.Slider {
-+                            id: volumeSlider
-+                            anchors.fill: parent
-+                            anchors.margins: Kirigami.Units.smallSpacing
-+                            orientation: Qt.Vertical
-+                            from: PulseAudio.MinimalVolume
-+                            to: PulseAudio.NormalVolume
-+                            value: PreferredDevice.sink ? PreferredDevice.sink.volume : 0
-+                            enabled: PreferredDevice.sink !== null
-+                            opacity: 0.01
-+
-+                            onMoved: {
-+                                if (!PreferredDevice.sink) return;
-+                                PreferredDevice.sink.volume = value;
-+                                if (value <= 0 && !PreferredDevice.sink.muted) PreferredDevice.sink.muted = true;
-+                                else if (value > 0 && PreferredDevice.sink.muted) PreferredDevice.sink.muted = false;
-+                            }
-+
-+                            Connections {
-+                                target: PreferredDevice.sink
-+                                function onVolumeChanged() {
-+                                    if (!volumeSlider.pressed && PreferredDevice.sink) volumeSlider.value = PreferredDevice.sink.volume;
-+                                }
-+                            }
-+                        }
-+
-+                        Kirigami.Icon {
-+                            anchors.horizontalCenter: parent.horizontalCenter
-+                            anchors.bottom: parent.bottom
-+                            anchors.bottomMargin: Kirigami.Units.smallSpacing * 2
-+                            width: Kirigami.Units.iconSizes.smallMedium
-+                            height: width
-+                            source: (PreferredDevice.sink && PreferredDevice.sink.muted) ? "audio-volume-muted" : "audio-volume-high"
-+                            color: volumeItem.volRatio > 0.18 ? "#18181c" : "#FFFFFF"
++                    Connections {
++                        target: PreferredDevice.sink
++                        function onVolumeChanged() {
++                            if (PreferredDevice.sink && !volumeSlider.pressed) volumeSlider.value = PreferredDevice.sink.volume;
 +                        }
 +                    }
 +                }
@@ -480,7 +311,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                      delegate: Flow {
                          id: flow
                          spacing: 0
-@@ -151,7 +464,7 @@
+@@ -151,7 +295,7 @@
                              model: QS.PaginateModel {
                                  sourceModel: quickSettingsModel
                                  pageSize: root.pageSize
@@ -489,7 +320,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                              }
                              delegate: MobileShell.BaseItem {
                                  required property var modelData
-@@ -188,7 +501,6 @@
+@@ -188,7 +332,6 @@
                  Layout.leftMargin: Kirigami.Units.smallSpacing
                  Layout.rightMargin: Kirigami.Units.smallSpacing
  
@@ -497,7 +328,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                  Layout.maximumHeight: active ? item.implicitHeight : 0
  
                  active: swipeView.count > 1 ? true: false
-@@ -210,15 +522,6 @@
+@@ -210,15 +353,6 @@
                  }
              }
          }
@@ -586,3 +417,977 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDel
                  }
              }
          }
+diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml b/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml
+--- a/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml	1970-01-01 07:00:00.000000000 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml	2026-12-28 22:57:13.947712335 +0700
+@@ -0,0 +1,82 @@
++import QtQuick
++import QtQuick.Layouts
++import QtQuick.Effects
++import org.kde.kirigami as Kirigami
++
++Item {
++    id: root
++
++    property bool active: false
++    property bool pressed: tapHandler.pressed
++    property color accentColor: Qt.rgba(0.35, 0.65, 1.0, 0.85)
++    property color inactiveColor: Qt.rgba(1, 1, 1, 0.12)
++    property real cornerRadius: 22
++    property alias contentItem: content.data
++
++    signal clicked()
++    signal pressAndHold()
++
++    implicitWidth: 160
++    implicitHeight: 72
++
++    scale: pressed ? 0.94 : 1.0
++    Behavior on scale {
++        SpringAnimation {
++            spring: 4.5
++            damping: 0.28
++            mass: 0.8
++        }
++    }
++
++    // Outer "border" gradient
++    Rectangle {
++        id: borderRect
++        anchors.fill: parent
++        radius: root.cornerRadius
++        gradient: Gradient {
++            GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.30) }
++            GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.05) }
++        }
++    }
++
++    // Inner fill
++    Rectangle {
++        id: fillRect
++        anchors.fill: parent
++        anchors.margins: 1
++        radius: Math.max(0, root.cornerRadius - 1)
++        color: root.active ? root.accentColor : root.inactiveColor
++        border.width: 0
++
++        Behavior on color {
++            ColorAnimation { duration: 180; easing.type: Easing.OutCubic }
++        }
++    }
++
++    // Subtle top highlight
++    Rectangle {
++        anchors.left: fillRect.left
++        anchors.right: fillRect.right
++        anchors.top: fillRect.top
++        anchors.margins: 1
++        height: parent.height * 0.45
++        radius: Math.max(0, root.cornerRadius - 2)
++        gradient: Gradient {
++            GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.10) }
++            GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.0) }
++        }
++        visible: !root.active
++    }
++
++    Item {
++        id: content
++        anchors.fill: fillRect
++        anchors.margins: 12
++    }
++
++    TapHandler {
++        id: tapHandler
++        onTapped: root.clicked()
++        onLongPressed: root.pressAndHold()
++    }
++}
+diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCenter.qml b/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCenter.qml
+--- a/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCenter.qml	1970-01-01 07:00:00.000000000 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCenter.qml	2026-12-28 22:57:13.948712336 +0700
+@@ -0,0 +1,434 @@
++import QtQuick
++import QtQuick.Layouts
++import QtQuick.Controls
++import QtQuick.Effects
++import org.kde.kirigami as Kirigami
++
++ApplicationWindow {
++    id: root
++    visible: true
++    width: 420
++    height: 820
++    title: "HyperOS Control Center"
++    color: "transparent"
++
++    // Simulated clock
++    property date now: new Date()
++    Timer {
++        interval: 1000
++        running: true
++        repeat: true
++        onTriggered: root.now = new Date()
++    }
++
++    // Backend bridge (Plasma 6 / fallback simulation)
++    PlasmaBackendBridge {
++        id: backend
++    }
++
++    // Demo state for toggles/connectivity
++    property bool wifiActive: true
++    property bool mobileDataActive: true
++    property bool bluetoothActive: true
++    property bool hotspotActive: false
++    property bool flashlightActive: false
++    property bool darkModeActive: false
++    property bool rotationLock: false
++    property bool locationActive: true
++    property bool airplaneMode: false
++    property bool batterySaver: false
++    property bool screenRecord: false
++    property bool dndActive: false
++    property bool mediaPlaying: false
++
++    Rectangle {
++        anchors.fill: parent
++        color: Qt.rgba(0.08, 0.08, 0.10, 0.55)
++        radius: 28
++        border.width: 1
++        border.color: Qt.rgba(1, 1, 1, 0.10)
++    }
++
++    Flickable {
++        anchors.fill: parent
++        anchors.margins: 0
++        contentWidth: width
++        contentHeight: mainColumn.implicitHeight + 36
++        clip: true
++        boundsBehavior: Flickable.StopAtBounds
++
++        ColumnLayout {
++            id: mainColumn
++            width: parent.width - 36
++            x: 18
++            y: 18
++            spacing: 14
++
++            // Zona A (Header)
++            RowLayout {
++                Layout.fillWidth: true
++                spacing: 10
++
++                ColumnLayout {
++                    Layout.fillWidth: true
++                    spacing: 2
++
++                    Text {
++                        text: Qt.formatTime(root.now, "HH:mm")
++                        color: "#FFFFFF"
++                        font.pixelSize: 30
++                        font.weight: Font.Bold
++                        font.features: { "tnum": 1 }
++                    }
++
++                    Text {
++                        text: Qt.formatDate(root.now, "ddd, d MMMM")
++                        color: Qt.rgba(1,1,1,0.65)
++                        font.pixelSize: 13
++                    }
++                }
++
++                Rectangle {
++                    Layout.preferredWidth: 38
++                    Layout.preferredHeight: 38
++                    radius: 19
++                    color: Qt.rgba(1,1,1,0.10)
++                    border.width: 1
++                    border.color: Qt.rgba(1,1,1,0.12)
++                    Kirigami.Icon {
++                        anchors.centerIn: parent
++                        width: 18; height: 18
++                        source: "document-edit"
++                        color: "#FFFFFF"
++                    }
++                    TapHandler { onTapped: console.log("Edit tapped") }
++                }
++
++                Rectangle {
++                    Layout.preferredWidth: 38
++                    Layout.preferredHeight: 38
++                    radius: 19
++                    color: Qt.rgba(1,1,1,0.10)
++                    border.width: 1
++                    border.color: Qt.rgba(1,1,1,0.12)
++                    Kirigami.Icon {
++                        anchors.centerIn: parent
++                        width: 18; height: 18
++                        source: "configure"
++                        color: "#FFFFFF"
++                    }
++                    TapHandler { onTapped: console.log("Settings tapped") }
++                }
++            }
++
++            // Zona B (Konektivitas Utama - GridLayout 2x2)
++            GridLayout {
++                Layout.fillWidth: true
++                columns: 2
++                rowSpacing: 12
++                columnSpacing: 12
++
++                GlassCard {
++                    Layout.fillWidth: true
++                    Layout.preferredHeight: 72
++                    active: root.wifiActive
++                    onClicked: root.wifiActive = !root.wifiActive
++                    RowLayout {
++                        anchors.fill: parent
++                        anchors.margins: 14
++                        spacing: 10
++                        Kirigami.Icon { source: "network-wireless"; width: 24; height: 24; color: "#FFFFFF" }
++                        ColumnLayout {
++                            Layout.fillWidth: true
++                            spacing: 2
++                            Text { text: "Wi-Fi"; color: "#FFFFFF"; font.pixelSize: 14; font.weight: Font.DemiBold }
++                            Text { text: root.wifiActive ? "Tersambung" : "Mati"; color: Qt.rgba(1,1,1,0.65); font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true }
++                        }
++                    }
++                }
++
++                GlassCard {
++                    Layout.fillWidth: true
++                    Layout.preferredHeight: 72
++                    active: root.mobileDataActive
++                    onClicked: root.mobileDataActive = !root.mobileDataActive
++                    RowLayout {
++                        anchors.fill: parent
++                        anchors.margins: 14
++                        spacing: 10
++                        Kirigami.Icon { source: "network-mobile-available"; width: 24; height: 24; color: "#FFFFFF" }
++                        ColumnLayout {
++                            Layout.fillWidth: true
++                            spacing: 2
++                            Text { text: "Data Seluler"; color: "#FFFFFF"; font.pixelSize: 14; font.weight: Font.DemiBold }
++                            Text { text: root.mobileDataActive ? "Aktif" : "Mati"; color: Qt.rgba(1,1,1,0.65); font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true }
++                        }
++                    }
++                }
++
++                GlassCard {
++                    Layout.fillWidth: true
++                    Layout.preferredHeight: 72
++                    active: root.bluetoothActive
++                    onClicked: root.bluetoothActive = !root.bluetoothActive
++                    RowLayout {
++                        anchors.fill: parent
++                        anchors.margins: 14
++                        spacing: 10
++                        Kirigami.Icon { source: "network-bluetooth"; width: 24; height: 24; color: "#FFFFFF" }
++                        ColumnLayout {
++                            Layout.fillWidth: true
++                            spacing: 2
++                            Text { text: "Bluetooth"; color: "#FFFFFF"; font.pixelSize: 14; font.weight: Font.DemiBold }
++                            Text { text: root.bluetoothActive ? "Tersambung" : "Mati"; color: Qt.rgba(1,1,1,0.65); font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true }
++                        }
++                    }
++                }
++
++                GlassCard {
++                    Layout.fillWidth: true
++                    Layout.preferredHeight: 72
++                    active: root.hotspotActive
++                    onClicked: root.hotspotActive = !root.hotspotActive
++                    RowLayout {
++                        anchors.fill: parent
++                        anchors.margins: 14
++                        spacing: 10
++                        Kirigami.Icon { source: "network-wireless-hotspot"; width: 24; height: 24; color: "#FFFFFF" }
++                        ColumnLayout {
++                            Layout.fillWidth: true
++                            spacing: 2
++                            Text { text: "Hotspot"; color: "#FFFFFF"; font.pixelSize: 14; font.weight: Font.DemiBold }
++                            Text { text: root.hotspotActive ? "Aktif" : "Mati"; color: Qt.rgba(1,1,1,0.65); font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true }
++                        }
++                    }
++                }
++            }
++
++            // Zona C (Media Player & 2 Kapsul Berdiri - RowLayout 50:50, tinggi 168)
++            RowLayout {
++                Layout.fillWidth: true
++                Layout.preferredHeight: 168
++                spacing: 12
++
++                // Media Player (kiri 50%)
++                GlassCard {
++                    Layout.fillWidth: true
++                    Layout.fillHeight: true
++                    Layout.preferredWidth: 1
++                    active: false
++                    cornerRadius: 22
++
++                    ColumnLayout {
++                        anchors.fill: parent
++                        anchors.margins: 14
++                        spacing: 8
++
++                        Rectangle {
++                            Layout.fillWidth: true
++                            Layout.fillHeight: true
++                            radius: 14
++                            gradient: Gradient {
++                                GradientStop { position: 0.0; color: Qt.rgba(0.45, 0.35, 0.55, 0.7) }
++                                GradientStop { position: 1.0; color: Qt.rgba(0.20, 0.20, 0.28, 0.7) }
++                            }
++                            border.width: 1
++                            border.color: Qt.rgba(1,1,1,0.08)
++
++                            Kirigami.Icon {
++                                anchors.centerIn: parent
++                                width: 36; height: 36
++                                source: "media-optical-audio"
++                                color: Qt.rgba(1,1,1,0.45)
++                            }
++                        }
++
++                        Text {
++                            Layout.fillWidth: true
++                            text: "Night Drive"
++                            color: "#FFFFFF"
++                            font.pixelSize: 14
++                            font.weight: Font.DemiBold
++                            elide: Text.ElideRight
++                        }
++                        Text {
++                            Layout.fillWidth: true
++                            text: "Plasma Mobile Player"
++                            color: Qt.rgba(1,1,1,0.62)
++                            font.pixelSize: 11
++                            elide: Text.ElideRight
++                        }
++
++                        RowLayout {
++                            Layout.alignment: Qt.AlignHCenter
++                            spacing: 18
++
++                            Kirigami.Icon { source: "media-skip-backward"; width: 20; height: 20; color: "#FFFFFF" }
++                            Rectangle {
++                                width: 38; height: 38; radius: 19
++                                color: Qt.rgba(1,1,1,0.16)
++                                Kirigami.Icon {
++                                    anchors.centerIn: parent
++                                    width: 20; height: 20
++                                    source: root.mediaPlaying ? "media-playback-pause" : "media-playback-start"
++                                    color: "#FFFFFF"
++                                }
++                                TapHandler { onTapped: root.mediaPlaying = !root.mediaPlaying }
++                            }
++                            Kirigami.Icon { source: "media-skip-forward"; width: 20; height: 20; color: "#FFFFFF" }
++                        }
++                    }
++                }
++
++                // 2 kapsul berdiri (kanan 50%)
++                RowLayout {
++                    Layout.fillWidth: true
++                    Layout.fillHeight: true
++                    Layout.preferredWidth: 1
++                    spacing: 12
++
++                    LiquidSlider {
++                        id: brightnessSlider
++                        Layout.fillWidth: true
++                        Layout.fillHeight: true
++                        iconSource: "brightness-high"
++                        value: backend.brightness
++                        minimumValue: 0.02
++                        maximumValue: 1.0
++                        onMoved: (newValue) => backend.setBrightness(newValue)
++                    }
++
++                    LiquidSlider {
++                        id: volumeSlider
++                        Layout.fillWidth: true
++                        Layout.fillHeight: true
++                        iconSource: backend.volumeIcon
++                        value: backend.volume
++                        minimumValue: 0.0
++                        maximumValue: 1.0
++                        onMoved: (newValue) => backend.setVolume(newValue)
++                    }
++                }
++            }
++
++            // Zona D (Quick Toggles - GridLayout 4 kolom)
++            GridLayout {
++                Layout.fillWidth: true
++                columns: 4
++                rowSpacing: 10
++                columnSpacing: 6
++
++                QuickToggleItem {
++                    Layout.fillWidth: true
++                    iconSource: "flashlight-on"
++                    label: "Senter"
++                    active: root.flashlightActive
++                    onClicked: root.flashlightActive = !root.flashlightActive
++                }
++                QuickToggleItem {
++                    Layout.fillWidth: true
++                    iconSource: "dark-mode"
++                    label: "Mode Gelap"
++                    active: root.darkModeActive
++                    onClicked: root.darkModeActive = !root.darkModeActive
++                }
++                QuickToggleItem {
++                    Layout.fillWidth: true
++                    iconSource: "rotation-locked-landscape"
++                    label: "Kunci Rotasi"
++                    active: root.rotationLock
++                    onClicked: root.rotationLock = !root.rotationLock
++                }
++                QuickToggleItem {
++                    Layout.fillWidth: true
++                    iconSource: "mark-location"
++                    label: "Lokasi"
++                    active: root.locationActive
++                    onClicked: root.locationActive = !root.locationActive
++                }
++                QuickToggleItem {
++                    Layout.fillWidth: true
++                    iconSource: "network-flightmode-on"
++                    label: "Mode Pesawat"
++                    active: root.airplaneMode
++                    onClicked: root.airplaneMode = !root.airplaneMode
++                }
++                QuickToggleItem {
++                    Layout.fillWidth: true
++                    iconSource: "battery-profile-powersave"
++                    label: "Hemat Baterai"
++                    active: root.batterySaver
++                    onClicked: root.batterySaver = !root.batterySaver
++                }
++                QuickToggleItem {
++                    Layout.fillWidth: true
++                    iconSource: "media-record"
++                    label: "Rekam Layar"
++                    active: root.screenRecord
++                    onClicked: root.screenRecord = !root.screenRecord
++                }
++                QuickToggleItem {
++                    Layout.fillWidth: true
++                    iconSource: "notifications-disabled"
++                    label: "Jangan Ganggu"
++                    active: root.dndActive
++                    onClicked: root.dndActive = !root.dndActive
++                }
++            }
++
++            // Zona E (Smart Hub / Device Center)
++            GlassCard {
++                Layout.fillWidth: true
++                Layout.preferredHeight: 62
++                cornerRadius: 22
++                active: false
++
++                RowLayout {
++                    anchors.fill: parent
++                    anchors.margins: 14
++                    spacing: 12
++
++                    Kirigami.Icon {
++                        source: "audio-headphones"
++                        width: 24; height: 24
++                        color: "#FFFFFF"
++                    }
++
++                    ColumnLayout {
++                        Layout.fillWidth: true
++                        spacing: 2
++                        Text {
++                            text: "Redmi Buds"
++                            color: "#FFFFFF"
++                            font.pixelSize: 14
++                            font.weight: Font.DemiBold
++                            elide: Text.ElideRight
++                            Layout.fillWidth: true
++                        }
++                        Text {
++                            text: "Terhubung • Perangkat terdekat"
++                            color: Qt.rgba(1,1,1,0.62)
++                            font.pixelSize: 11
++                            elide: Text.ElideRight
++                            Layout.fillWidth: true
++                        }
++                    }
++
++                    Text {
++                        text: "82%"
++                        color: Qt.rgba(1,1,1,0.85)
++                        font.pixelSize: 12
++                        font.weight: Font.DemiBold
++                    }
++                    Kirigami.Icon {
++                        source: "battery-080"
++                        width: 20; height: 20
++                        color: "#FFFFFF"
++                    }
++                }
++            }
++
++            Item { Layout.fillWidth: true; Layout.preferredHeight: 8 }
++        }
++    }
++}
+diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml
+--- a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	1970-01-01 07:00:00.000000000 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	2026-12-28 22:57:13.950208067 +0700
+@@ -0,0 +1,187 @@
++import QtQuick
++import QtQuick.Layouts
++import QtQuick.Effects
++import org.kde.kirigami as Kirigami
++
++Item {
++    id: root
++
++    property real value: 0.5          // 0.0 .. 1.0
++    property real minimumValue: 0.0
++    property real maximumValue: 1.0
++    property real normalizedValue: Math.max(0, Math.min(1, (value - minimumValue) / Math.max(0.0001, maximumValue - minimumValue)))
++    property string iconSource: "brightness-high"
++    property color fillColor: "#FFFFFF"
++    property color backWaveColor: Qt.rgba(1, 1, 1, 0.45)
++    property color capsuleColor: Qt.rgba(1, 1, 1, 0.10)
++    property color iconDarkColor: "#18181B"
++    property color iconLightColor: "#FFFFFF"
++    property bool pressed: dragArea.pressed
++    property real waveAmplitude: pressed ? 7.0 : 2.5
++    property real cornerRadius: 24
++
++    signal moved(real newValue)
++
++    implicitWidth: 68
++    implicitHeight: 168
++    Layout.fillWidth: true
++    Layout.fillHeight: true
++
++    Behavior on waveAmplitude {
++        NumberAnimation {
++            duration: 700
++            easing.type: Easing.OutElastic
++            easing.amplitude: 1.0
++            easing.period: 0.6
++        }
++    }
++
++    // Mask source
++    Rectangle {
++        id: capsuleMask
++        anchors.fill: parent
++        radius: root.cornerRadius
++        visible: false
++        layer.enabled: true
++    }
++
++    // Content source (masked)
++    Item {
++        id: capsuleSource
++        anchors.fill: parent
++        visible: false
++        layer.enabled: true
++
++        Rectangle {
++            anchors.fill: parent
++            radius: root.cornerRadius
++            color: root.capsuleColor
++            border.width: 1
++            border.color: Qt.rgba(1, 1, 1, 0.10)
++        }
++
++        // Water fill
++        Item {
++            id: fillArea
++            anchors.fill: parent
++
++            property real fillHeight: parent.height * root.normalizedValue
++
++            Rectangle {
++                id: fillRect
++                anchors.left: parent.left
++                anchors.right: parent.right
++                anchors.bottom: parent.bottom
++                height: fillArea.fillHeight
++                color: root.fillColor
++            }
++
++            Canvas {
++                id: waveCanvas
++                anchors.left: parent.left
++                anchors.right: parent.right
++                height: 28
++                y: Math.max(-height, capsuleSource.height - fillArea.fillHeight - height / 2)
++                visible: root.normalizedValue > 0.01
++
++                property real phase: 0
++                property real phase2: 0
++                renderTarget: Canvas.FramebufferObject
++
++                onPaint: {
++                    var ctx = getContext("2d");
++                    ctx.clearRect(0, 0, width, height);
++
++                    function drawWave(phaseOffset, color, speedSign, ampMul) {
++                        ctx.beginPath();
++                        ctx.moveTo(0, height);
++                        var step = 2;
++                        for (var x = 0; x <= width + step; x += step) {
++                            var t = (x / width) * Math.PI * 2;
++                            var y = (height / 2)
++                                    + Math.sin(t + phaseOffset) * root.waveAmplitude * ampMul;
++                            ctx.lineTo(x, y);
++                        }
++                        ctx.lineTo(width, height);
++                        ctx.closePath();
++                        ctx.fillStyle = color;
++                        ctx.fill();
++                    }
++
++                    // back wave (moves left)
++                    drawWave(waveCanvas.phase2, root.backWaveColor, -1, 0.85);
++                    // front wave (moves right)
++                    drawWave(waveCanvas.phase, root.fillColor, 1, 1.0);
++                }
++
++                FrameAnimation {
++                    running: root.visible
++                    onTriggered: {
++                        // speeds tuned for smooth motion; frameTime in seconds
++                        var dt = frameTime > 0 ? frameTime : 1/60;
++                        waveCanvas.phase += dt * 2.4;      // front moves right
++                        waveCanvas.phase2 -= dt * 1.7;     // back moves left
++                        if (waveCanvas.phase > Math.PI * 2) waveCanvas.phase -= Math.PI * 2;
++                        if (waveCanvas.phase2 < -Math.PI * 2) waveCanvas.phase2 += Math.PI * 2;
++                        waveCanvas.requestPaint();
++                    }
++                }
++
++                onWidthChanged: requestPaint()
++                onHeightChanged: requestPaint()
++            }
++        }
++
++        // Icon at bottom center
++        Kirigami.Icon {
++            id: sliderIcon
++            anchors.horizontalCenter: parent.horizontalCenter
++            anchors.bottom: parent.bottom
++            anchors.bottomMargin: 14
++            width: Kirigami.Units.iconSizes.smallMedium
++            height: width
++            source: root.iconSource
++            // Icon turns dark when water covers it
++            color: (fillArea.fillHeight >= (capsuleSource.height - sliderIcon.y - sliderIcon.height * 0.2))
++                   ? root.iconDarkColor
++                   : root.iconLightColor
++        }
++    }
++
++    MultiEffect {
++        anchors.fill: parent
++        source: capsuleSource
++        maskEnabled: true
++        maskSource: capsuleMask
++        maskThresholdMin: 0.5
++        maskSpreadAtMin: 1.0
++    }
++
++    // Border overlay (drawn above masked content)
++    Rectangle {
++        anchors.fill: parent
++        radius: root.cornerRadius
++        color: "transparent"
++        border.width: 1
++        border.color: Qt.rgba(1, 1, 1, 0.12)
++    }
++
++    // Interaction
++    MouseArea {
++        id: dragArea
++        anchors.fill: parent
++        preventStealing: true
++
++        function updateValue(mouseY) {
++            var ratio = 1 - (mouseY / height);
++            var clamped = Math.max(0, Math.min(1, ratio));
++            root.value = root.minimumValue + clamped * (root.maximumValue - root.minimumValue);
++            root.moved(root.value);
++        }
++
++        onPressed: (mouse) => updateValue(mouse.y)
++        onPositionChanged: (mouse) => {
++            if (pressed) updateValue(mouse.y);
++        }
++    }
++}
+diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml b/components/mobileshell/qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml
+--- a/components/mobileshell/qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml	1970-01-01 07:00:00.000000000 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml	2026-12-28 22:57:13.950734839 +0700
+@@ -0,0 +1,159 @@
++import QtQuick
++
++QtObject {
++    id: root
++
++    // Normalized 0.0 .. 1.0
++    property real volume: 0.65
++    property real brightness: 0.6
++    property bool volumeMuted: false
++    property bool volumeAvailable: false
++    property bool brightnessAvailable: false
++    property bool simulationMode: true
++
++    readonly property string volumeIcon: {
++        if (volumeMuted || volume <= 0.001) return "audio-volume-muted";
++        if (volume <= 0.25) return "audio-volume-low";
++        if (volume <= 0.75) return "audio-volume-medium";
++        return "audio-volume-high";
++    }
++
++    property var _paSink: null
++    property var _brightnessControl: null
++    property var _maxVolume: 65536
++
++    function _clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
++
++    function setVolume(v) {
++        var nv = _clamp(v, 0.0, 1.0);
++        root.volume = nv;
++        if (_paSink) {
++            try {
++                _paSink.volume = Math.round(nv * _maxVolume);
++                if (nv <= 0.0 && !_paSink.muted) _paSink.muted = true;
++                if (nv > 0.0 && _paSink.muted) _paSink.muted = false;
++            } catch (e) {
++                console.warn("PlasmaBackendBridge: setVolume failed:", e);
++            }
++        }
++    }
++
++    function setBrightness(v) {
++        // Keep minimum 0.02 to avoid screen going completely dark
++        var nv = _clamp(v, 0.02, 1.0);
++        root.brightness = nv;
++        if (_brightnessControl) {
++            try {
++                if (_brightnessControl.brightnessMax !== undefined) {
++                    _brightnessControl.brightness = Math.round(nv * _brightnessControl.brightnessMax);
++                } else if (_brightnessControl.maxBrightness !== undefined) {
++                    _brightnessControl.brightness = Math.round(nv * _brightnessControl.maxBrightness);
++                } else {
++                    _brightnessControl.brightness = nv;
++                }
++            } catch (e) {
++                console.warn("PlasmaBackendBridge: setBrightness failed:", e);
++            }
++        }
++    }
++
++    function toggleMute() {
++        if (_paSink) {
++            try { _paSink.muted = !_paSink.muted; } catch (e) {}
++        } else {
++            volumeMuted = !volumeMuted;
++        }
++    }
++
++    function refreshVolumeFromSink() {
++        if (!_paSink) return;
++        try {
++            var max = root._maxVolume > 0 ? root._maxVolume : 65536;
++            root.volume = _clamp(_paSink.volume / max, 0.0, 1.0);
++            root.volumeMuted = !!_paSink.muted;
++        } catch (e) {}
++    }
++
++    function refreshBrightnessFromControl() {
++        if (!_brightnessControl) return;
++        try {
++            var max = _brightnessControl.brightnessMax !== undefined ? _brightnessControl.brightnessMax
++                    : (_brightnessControl.maxBrightness !== undefined ? _brightnessControl.maxBrightness : 1.0);
++            if (max > 0) root.brightness = _clamp(_brightnessControl.brightness / max, 0.02, 1.0);
++        } catch (e) {}
++    }
++
++    function _initVolume() {
++        // Try Plasma 6 volume module (PreferredDevice / SinkModel)
++        var qml = "
++            import QtQuick;
++            import org.kde.plasma.private.volume;
++            QtObject {
++                property var sinkModel: SinkModel { }
++                property var preferred: PreferredDevice.sink
++                property int normalVolume: PulseAudio.NormalVolume
++            }";
++        try {
++            var obj = Qt.createQmlObject(qml, root, "VolumeBridge");
++            if (obj) {
++                root._maxVolume = obj.normalVolume || 65536;
++                // PreferredDevice.sink may be available as a global singleton
++                // Try to bind directly
++                try {
++                    var qml2 = "import QtQuick; import org.kde.plasma.private.volume; QtObject { property var sink: PreferredDevice.sink; property int normalVolume: PulseAudio.NormalVolume }";
++                    var obj2 = Qt.createQmlObject(qml2, root, "VolumeBridge2");
++                    if (obj2 && obj2.sink) {
++                        root._paSink = obj2.sink;
++                        root._maxVolume = obj2.normalVolume || root._maxVolume;
++                        root.volumeAvailable = true;
++                        root.simulationMode = false;
++                        root.refreshVolumeFromSink();
++                        // Watch external changes
++                        obj2.sink.volumeChanged.connect(root.refreshVolumeFromSink);
++                        obj2.sink.mutedChanged.connect(root.refreshVolumeFromSink);
++                        return;
++                    }
++                } catch (e2) {
++                    console.log("PlasmaBackendBridge: PreferredDevice path failed:", e2);
++                }
++            }
++        } catch (e) {
++            console.log("PlasmaBackendBridge: volume module unavailable, using simulation:", e);
++        }
++    }
++
++    function _initBrightness() {
++        // Try common Plasma 6 brightness modules
++        var attempts = [
++            "import QtQuick; import org.kde.plasma.private.brightnesscontrolplugin; QtObject { property var control: ScreenBrightnessControl { } }",
++            "import QtQuick; import org.kde.plasma.private.brightnesscontrol; QtObject { property var control: ScreenBrightnessControl { } }"
++        ];
++        for (var i = 0; i < attempts.length; i++) {
++            try {
++                var obj = Qt.createQmlObject(attempts[i], root, "BrightnessBridge" + i);
++                if (obj && obj.control) {
++                    root._brightnessControl = obj.control;
++                    root.brightnessAvailable = true;
++                    root.simulationMode = false;
++                    root.refreshBrightnessFromControl();
++
++                    // Connect external changes if signals exist
++                    try { obj.control.brightnessChanged.connect(root.refreshBrightnessFromControl); } catch (e1) {}
++                    try { obj.control.brightnessMaxChanged.connect(root.refreshBrightnessFromControl); } catch (e2) {}
++                    return;
++                }
++            } catch (e) {
++                console.log("PlasmaBackendBridge: brightness attempt failed:", e);
++            }
++        }
++        console.log("PlasmaBackendBridge: brightness module unavailable, using simulation");
++    }
++
++    Component.onCompleted: {
++        _initVolume();
++        _initBrightness();
++        if (!volumeAvailable && !brightnessAvailable) {
++            simulationMode = true;
++        }
++    }
++}
+diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml b/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml
+--- a/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml	1970-01-01 07:00:00.000000000 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml	2026-12-28 22:57:13.951063016 +0700
+@@ -0,0 +1,76 @@
++import QtQuick
++import QtQuick.Layouts
++import org.kde.kirigami as Kirigami
++
++Item {
++    id: root
++
++    property string iconSource: "settings-configure"
++    property string label: "Toggle"
++    property bool active: false
++    property color activeColor: Qt.rgba(0.35, 0.65, 1.0, 0.90)
++    property color inactiveColor: Qt.rgba(1, 1, 1, 0.12)
++
++    signal clicked()
++    signal pressAndHold()
++
++    implicitWidth: 84
++    implicitHeight: 92
++
++    ColumnLayout {
++        anchors.fill: parent
++        spacing: 6
++
++        Item {
++            Layout.alignment: Qt.AlignHCenter
++            implicitWidth: 58
++            implicitHeight: 58
++
++            scale: tap.pressed ? 0.94 : 1.0
++            Behavior on scale {
++                SpringAnimation {
++                    spring: 4.5
++                    damping: 0.28
++                    mass: 0.8
++                }
++            }
++
++            Rectangle {
++                anchors.fill: parent
++                radius: width / 2
++                color: root.active ? root.activeColor : root.inactiveColor
++                border.width: 1
++                border.color: root.active ? Qt.rgba(1,1,1,0.25) : Qt.rgba(1,1,1,0.10)
++
++                Behavior on color {
++                    ColorAnimation { duration: 180; easing.type: Easing.OutCubic }
++                }
++            }
++
++            Kirigami.Icon {
++                anchors.centerIn: parent
++                width: 24
++                height: 24
++                source: root.iconSource
++                color: root.active ? "#FFFFFF" : "#F2F2F2"
++            }
++
++            TapHandler {
++                id: tap
++                onTapped: root.clicked()
++                onLongPressed: root.pressAndHold()
++            }
++        }
++
++        Text {
++            Layout.fillWidth: true
++            Layout.alignment: Qt.AlignHCenter
++            text: root.label
++            color: Qt.rgba(1,1,1,0.88)
++            font.pixelSize: 11
++            horizontalAlignment: Text.AlignHCenter
++            elide: Text.ElideRight
++            maximumLineCount: 1
++        }
++    }
++}
+--- a/components/mobileshell/CMakeLists.txt	2026-04-07 14:57:57.000000000 +0700
++++ b/components/mobileshell/CMakeLists.txt	2026-12-28 22:57:21.133797507 +0700
+@@ -140,6 +140,13 @@
+     qml/actiondrawer/private/NotificationDrawer.qml
+     qml/actiondrawer/private/PortraitContentContainer.qml
+     PATH actiondrawer/private
++
++    qml/actiondrawer/quicksettings/GlassCard.qml
++    qml/actiondrawer/quicksettings/LiquidSlider.qml
++    qml/actiondrawer/quicksettings/QuickToggleItem.qml
++    qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml
++    qml/actiondrawer/quicksettings/HyperControlCenter.qml
++    PATH actiondrawer/quicksettings
+ )
+ 
+ 
