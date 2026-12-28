@@ -1,6 +1,6 @@
-diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawer.qml /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawer.qml
---- /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-04-07 14:57:57.000000000 +0700
-+++ /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-12-28 21:34:18.016637111 +0700
+diff -ruN a/components/mobileshell/qml/actiondrawer/ActionDrawer.qml b/components/mobileshell/qml/actiondrawer/ActionDrawer.qml
+--- a/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-04-07 14:57:57.000000000 +0700
++++ b/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-12-28 21:34:18.016637111 +0700
 @@ -110,6 +110,17 @@
          Landscape
      }
@@ -19,9 +19,9 @@ diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondraw
      /**
       * Emitted when the drawer has closed.
       */
-diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml
---- /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-04-07 14:57:57.000000000 +0700
-+++ /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-28 21:34:24.542863861 +0700
+diff -ruN a/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml b/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml
+--- a/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-04-07 14:57:57.000000000 +0700
++++ b/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-28 21:34:24.542863861 +0700
 @@ -34,11 +34,13 @@
      }
  
@@ -39,9 +39,9 @@ diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondraw
          }
  
          startSwipe();
-diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml
---- /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-04-07 14:57:57.000000000 +0700
-+++ /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-28 21:34:56.172509398 +0700
+diff -ruN a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml
+--- a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-04-07 14:57:57.000000000 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-28 21:34:56.172509398 +0700
 @@ -31,6 +31,10 @@
  
      readonly property alias brightnessPressedValue: quickSettings.brightnessPressedValue
@@ -85,9 +85,9 @@ diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondraw
  
          Layout.fillWidth: true
          Layout.fillHeight: true
-diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml
---- /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-04-07 14:57:57.000000000 +0700
-+++ /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-28 21:35:19.827616724 +0700
+diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml b/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml
+--- a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-04-07 14:57:57.000000000 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-28 21:35:19.827616724 +0700
 @@ -24,7 +24,7 @@
      property alias notificationWidget: notificationWidget
      property real contentY: notificationWidget.listView.contentY
@@ -111,9 +111,9 @@ diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondraw
  
          transform: [
              Translate {
-diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
---- /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-28 21:37:05.212327065 +0700
+diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-28 21:37:05.212327065 +0700
 @@ -15,6 +15,8 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -333,9 +333,9 @@ diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondraw
          }
      }
  
-diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml
---- /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-04-07 14:57:57.000000000 +0700
-+++ /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-28 21:36:13.050035505 +0700
+diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-04-07 14:57:57.000000000 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-28 21:36:13.050035505 +0700
 @@ -63,12 +63,16 @@
      background: Item {
          opacity: brightnessPressedValue
@@ -374,9 +374,9 @@ diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondraw
          }
  
          Rectangle {
-diff -ruN /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml
---- /tmp/pmclean/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-04-07 14:57:57.000000000 +0700
-+++ /home/phablet/plasma-mobile-build/src/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-28 21:35:49.105468158 +0700
+diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-04-07 14:57:57.000000000 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-28 21:35:49.105468158 +0700
 @@ -33,22 +33,22 @@
              anchors.right: parent.right
              height: parent.height
