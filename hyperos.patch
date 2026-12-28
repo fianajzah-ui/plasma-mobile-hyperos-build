@@ -113,7 +113,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.q
              Translate {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-28 23:01:03.361979687 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 04:07:34.615827244 +0700
 @@ -15,6 +15,9 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -139,28 +139,27 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
      readonly property real fullHeight: fullView.implicitHeight
  
      readonly property real intendedColumnWidth: Kirigami.Units.gridUnit * 7
-@@ -122,25 +125,166 @@
+@@ -122,25 +125,216 @@
          anchors.top: minimizedView.bottom
          anchors.left: parent.left
          anchors.right: parent.right
 +        spacing: Kirigami.Units.smallSpacing
  
 -        // Quick settings view
-+        // Blok Utama (atas): kiri 2 tombol besar, kanan 2 slider vertikal
-+        RowLayout {
++        // Blok Utama (atas)
+         ColumnLayout {
 +            id: topBlock
-+            Layout.fillWidth: true
+             Layout.fillWidth: true
+-            Layout.minimumHeight: rowCount * rowHeight
 +            Layout.leftMargin: Kirigami.Units.smallSpacing
 +            Layout.rightMargin: Kirigami.Units.smallSpacing
 +            Layout.topMargin: Kirigami.Units.smallSpacing
-+            Layout.preferredHeight: Kirigami.Units.gridUnit * 8
 +            spacing: Kirigami.Units.smallSpacing
 +
-+            // Kolom kiri: Wi-Fi atas, Data/Bluetooth bawah
-+            ColumnLayout {
++            // Baris 1: Wi-Fi dan Mobile Data bersebelahan
++            RowLayout {
 +                Layout.fillWidth: true
-+                Layout.fillHeight: true
-+                Layout.preferredWidth: 1
++                Layout.preferredHeight: Kirigami.Units.gridUnit * 4.2
 +                spacing: Kirigami.Units.smallSpacing
 +
 +                Repeater {
@@ -189,20 +188,18 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                }
 +            }
 +
-+            // Kolom kanan: 2 slider kapsul vertikal (Brightness + Volume)
++            // Baris 2: Brightness (kiri) + Music (tengah) + Volume (kanan), tinggi sama
 +            RowLayout {
 +                Layout.fillWidth: true
-+                Layout.fillHeight: true
-+                Layout.preferredWidth: 1
++                Layout.preferredHeight: Kirigami.Units.gridUnit * 8
 +                spacing: Kirigami.Units.smallSpacing
 +
-+                // Brightness capsule (modular)
++                // Brightness capsule (kiri)
 +                Item {
 +                    id: brightnessItem
-+                    Layout.fillWidth: true
++                    Layout.preferredWidth: Kirigami.Units.gridUnit * 4
++                    Layout.minimumWidth: Kirigami.Units.gridUnit * 3.5
 +                    Layout.fillHeight: true
-+                    Layout.minimumWidth: Kirigami.Units.gridUnit * 3
-+                    Layout.maximumWidth: Kirigami.Units.gridUnit * 4.5
 +
 +                    property double brightnessPressedValue: 1
 +                    Behavior on brightnessPressedValue {
@@ -224,8 +221,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                            screenBrightness.brightness = newValue;
 +                        }
 +                    }
-+
-+                    // keep brightnessPressedValue behavior for drawer fade
+ 
 +                    Timer {
 +                        id: brightnessPressedTimer
 +                        interval: 100
@@ -253,13 +249,68 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                    }
 +                }
 +
-+                // Volume capsule (modular)
-+                Item {
-+                    id: volumeItem
++                // Music player card (tengah, mengisi sisa ruang)
++                Rectangle {
++                    id: musicCard
 +                    Layout.fillWidth: true
 +                    Layout.fillHeight: true
-+                    Layout.minimumWidth: Kirigami.Units.gridUnit * 3
-+                    Layout.maximumWidth: Kirigami.Units.gridUnit * 4.5
++                    radius: 22
++                    color: Qt.rgba(1,1,1,0.08)
++                    border.width: 1
++                    border.color: Qt.rgba(1,1,1,0.10)
++                    clip: true
++
++                    ColumnLayout {
++                        anchors.fill: parent
++                        anchors.margins: Kirigami.Units.smallSpacing * 2
++                        spacing: Kirigami.Units.smallSpacing
++
++                        Rectangle {
++                            Layout.fillWidth: true
++                            Layout.fillHeight: true
++                            radius: 14
++                            gradient: Gradient {
++                                GradientStop { position: 0.0; color: Qt.rgba(0.45, 0.35, 0.55, 0.55) }
++                                GradientStop { position: 1.0; color: Qt.rgba(0.18, 0.18, 0.24, 0.55) }
++                            }
++                            border.width: 1
++                            border.color: Qt.rgba(1,1,1,0.06)
++
++                            Kirigami.Icon {
++                                anchors.centerIn: parent
++                                width: Kirigami.Units.iconSizes.medium
++                                height: width
++                                source: "media-optical-audio"
++                                color: Qt.rgba(1,1,1,0.45)
++                            }
++                        }
++
++                        PlasmaComponents.Label {
++                            Layout.fillWidth: true
++                            text: i18n("No media playing")
++                            color: Qt.rgba(1,1,1,0.85)
++                            font.weight: Font.DemiBold
++                            elide: Text.ElideRight
++                            horizontalAlignment: Text.AlignHCenter
++                        }
++
++                        RowLayout {
++                            Layout.alignment: Qt.AlignHCenter
++                            spacing: Kirigami.Units.largeSpacing
++
++                            Kirigami.Icon { source: "media-skip-backward"; width: Kirigami.Units.iconSizes.smallMedium; height: width; color: "#FFFFFF" }
++                            Kirigami.Icon { source: "media-playback-start"; width: Kirigami.Units.iconSizes.smallMedium; height: width; color: "#FFFFFF" }
++                            Kirigami.Icon { source: "media-skip-forward"; width: Kirigami.Units.iconSizes.smallMedium; height: width; color: "#FFFFFF" }
++                        }
++                    }
++                }
++
++                // Volume capsule (kanan)
++                Item {
++                    id: volumeItem
++                    Layout.preferredWidth: Kirigami.Units.gridUnit * 4
++                    Layout.minimumWidth: Kirigami.Units.gridUnit * 3.5
++                    Layout.fillHeight: true
 +
 +                    Hyper.LiquidSlider {
 +                        id: volumeSlider
@@ -288,10 +339,9 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +        }
 +
 +        // Blok Grid Quick Settings (bawah)
-         ColumnLayout {
-             Layout.fillWidth: true
-             Layout.minimumHeight: rowCount * rowHeight
--
++        ColumnLayout {
++            Layout.fillWidth: true
++            Layout.minimumHeight: rowCount * rowHeight
 +            Layout.leftMargin: Kirigami.Units.smallSpacing
 +            Layout.rightMargin: Kirigami.Units.smallSpacing
              opacity: brightnessPressedValue
@@ -311,7 +361,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                      delegate: Flow {
                          id: flow
                          spacing: 0
-@@ -151,7 +295,7 @@
+@@ -151,7 +345,7 @@
                              model: QS.PaginateModel {
                                  sourceModel: quickSettingsModel
                                  pageSize: root.pageSize
@@ -320,7 +370,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                              }
                              delegate: MobileShell.BaseItem {
                                  required property var modelData
-@@ -188,7 +332,6 @@
+@@ -188,7 +382,6 @@
                  Layout.leftMargin: Kirigami.Units.smallSpacing
                  Layout.rightMargin: Kirigami.Units.smallSpacing
  
@@ -328,7 +378,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                  Layout.maximumHeight: active ? item.implicitHeight : 0
  
                  active: swipeView.count > 1 ? true: false
-@@ -210,15 +353,6 @@
+@@ -210,15 +403,6 @@
                  }
              }
          }
