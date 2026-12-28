@@ -113,7 +113,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.q
              Translate {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-28 21:37:05.212327065 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-28 22:08:55.205912633 +0700
 @@ -15,6 +15,8 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -123,49 +123,355 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
  
  /**
   * Quick settings elements layout, change the height to clip.
-@@ -123,6 +125,41 @@
+@@ -29,12 +31,12 @@
+ 
+     required property QS.QuickSettingsModel quickSettingsModel
+ 
+-    readonly property real columns: Math.round(Math.min(6, Math.max(ShellSettings.Settings.quickSettingsColumns, width / intendedColumnWidth)))
++    readonly property real columns: 4
+     readonly property real columnWidth: Math.floor(width / columns)
+     readonly property int minimizedColumns: Math.round(Math.min(8, Math.max(5, width / intendedMinimizedColumnWidth)))
+     readonly property real minimizedColumnWidth: Math.floor(width / minimizedColumns)
+ 
+-    readonly property real rowHeight: columnWidth * 0.7
++    readonly property real rowHeight: columnWidth
+     readonly property real fullHeight: fullView.implicitHeight
+ 
+     readonly property real intendedColumnWidth: Kirigami.Units.gridUnit * 7
+@@ -122,25 +124,336 @@
+         anchors.top: minimizedView.bottom
          anchors.left: parent.left
          anchors.right: parent.right
++        spacing: Kirigami.Units.smallSpacing
  
-+        // Big primary toggles (HyperOS-style 2x1)
+-        // Quick settings view
++        // Blok Utama (atas): kiri 2 tombol besar, kanan 2 slider vertikal
 +        RowLayout {
++            id: topBlock
 +            Layout.fillWidth: true
 +            Layout.leftMargin: Kirigami.Units.smallSpacing
 +            Layout.rightMargin: Kirigami.Units.smallSpacing
 +            Layout.topMargin: Kirigami.Units.smallSpacing
-+            Layout.preferredHeight: Kirigami.Units.gridUnit * 4.5
++            Layout.preferredHeight: Kirigami.Units.gridUnit * 8
 +            spacing: Kirigami.Units.smallSpacing
 +
-+            Repeater {
-+                model: QS.PaginateModel {
-+                    sourceModel: root.quickSettingsModel
-+                    pageSize: 2
-+                    firstItem: 0
++            // Kolom kiri: Wi-Fi atas, Data/Bluetooth bawah
++            ColumnLayout {
++                Layout.fillWidth: true
++                Layout.fillHeight: true
++                Layout.preferredWidth: 1
++                spacing: Kirigami.Units.smallSpacing
++
++                Repeater {
++                    model: QS.PaginateModel {
++                        sourceModel: root.quickSettingsModel
++                        pageSize: 2
++                        firstItem: 0
++                    }
++                    delegate: MobileShell.BaseItem {
++                        required property var modelData
++                        Layout.fillWidth: true
++                        Layout.fillHeight: true
++                        padding: 0
++
++                        contentItem: QuickSettingsFullDelegate {
++                            restrictedPermissions: actionDrawer.restrictedPermissions
++                            text: modelData.text
++                            status: modelData.status
++                            icon: modelData.icon
++                            enabled: modelData.enabled
++                            settingsCommand: modelData.settingsCommand
++                            toggleFunction: modelData.toggle
++                            onCloseRequested: { actionDrawer.close(); }
++                        }
++                    }
 +                }
-+                delegate: MobileShell.BaseItem {
-+                    required property var modelData
++            }
++
++            // Kolom kanan: 2 slider kapsul vertikal (Brightness + Volume)
++            RowLayout {
++                Layout.fillWidth: true
++                Layout.fillHeight: true
++                Layout.preferredWidth: 1
++                spacing: Kirigami.Units.smallSpacing
++
++                // Brightness capsule
++                Item {
++                    id: brightnessItem
 +                    Layout.fillWidth: true
 +                    Layout.fillHeight: true
-+                    padding: Kirigami.Units.smallSpacing
++                    Layout.minimumWidth: Kirigami.Units.gridUnit * 3
++                    Layout.maximumWidth: Kirigami.Units.gridUnit * 4.5
 +
-+                    contentItem: QuickSettingsFullDelegate {
-+                        restrictedPermissions: actionDrawer.restrictedPermissions
-+                        text: modelData.text
-+                        status: modelData.status
-+                        icon: modelData.icon
-+                        enabled: modelData.enabled
-+                        settingsCommand: modelData.settingsCommand
-+                        toggleFunction: modelData.toggle
-+                        onCloseRequested: { actionDrawer.close(); }
++                    property double brightnessPressedValue: 1
++                    Behavior on brightnessPressedValue {
++                        NumberAnimation { duration: Kirigami.Units.longDuration * 2; easing.type: Easing.InOutQuad }
++                    }
++
++                    ScreenBrightness.ScreenBrightnessUtil {
++                        id: screenBrightness
++                    }
++
++                    property real briRatio: Math.max(0, Math.min(1, (screenBrightness.brightness - 1) / Math.max(1, screenBrightness.maxBrightness - 1)))
++                    property bool briPressed: brightnessSlider.pressed
++
++                    Rectangle {
++                        id: briCapsule
++                        anchors.fill: parent
++                        radius: 22
++                        color: Qt.rgba(1,1,1,0.08)
++                        border.width: 1
++                        border.color: Qt.rgba(1,1,1,0.10)
++                        clip: true
++
++                        Item {
++                            anchors.fill: parent
++                            clip: true
++
++                            Rectangle {
++                                id: briFill
++                                anchors.left: parent.left
++                                anchors.right: parent.right
++                                anchors.bottom: parent.bottom
++                                height: parent.height * brightnessItem.briRatio
++                                color: "#FFFFFF"
++                            }
++
++                            Canvas {
++                                id: briWave
++                                anchors.left: parent.left
++                                anchors.right: parent.right
++                                height: Kirigami.Units.gridUnit * 1.2
++                                y: briCapsule.height - briFill.height - height / 2
++                                visible: brightnessItem.briRatio > 0.01
++                                opacity: 0.95
++
++                                property real phase: 0
++                                property real amplitude: brightnessItem.briPressed ? 6 : 2.5
++                                Behavior on amplitude { NumberAnimation { duration: 180 } }
++
++                                onPhaseChanged: requestPaint()
++                                onAmplitudeChanged: requestPaint()
++                                onWidthChanged: requestPaint()
++                                onHeightChanged: requestPaint()
++                                onYChanged: requestPaint()
++
++                                onPaint: {
++                                    var ctx = getContext("2d");
++                                    ctx.clearRect(0, 0, width, height);
++                                    function drawWave(offset, alpha, ampScale) {
++                                        ctx.beginPath();
++                                        ctx.moveTo(0, height);
++                                        for (var x = 0; x <= width; x += 2) {
++                                            var y = height/2 + Math.sin((x / width) * Math.PI * 2 + phase + offset) * amplitude * ampScale;
++                                            ctx.lineTo(x, y);
++                                        }
++                                        ctx.lineTo(width, height);
++                                        ctx.closePath();
++                                        ctx.fillStyle = "rgba(255,255,255," + alpha + ")";
++                                        ctx.fill();
++                                    }
++                                    drawWave(0, 0.55, 1.0);
++                                    drawWave(1.4, 0.35, 0.8);
++                                }
++
++                                NumberAnimation on phase {
++                                    from: 0
++                                    to: Math.PI * 2
++                                    duration: 1800
++                                    loops: Animation.Infinite
++                                    running: root.actionDrawer && root.actionDrawer.intendedToBeVisible
++                                }
++                            }
++                        }
++
++                        PlasmaComponents.Slider {
++                            id: brightnessSlider
++                            anchors.fill: parent
++                            anchors.margins: Kirigami.Units.smallSpacing
++                            orientation: Qt.Vertical
++                            from: 1
++                            to: screenBrightness.maxBrightness
++                            value: screenBrightness.brightness
++                            onMoved: screenBrightness.brightness = value
++                            opacity: 0.01
++
++                            onPressedChanged: {
++                                if (pressed) {
++                                    brightnessPressedTimer.restart();
++                                } else {
++                                    brightnessPressedTimer.stop();
++                                    brightnessItem.brightnessPressedValue = 1;
++                                }
++                            }
++
++                            Timer {
++                                id: brightnessPressedTimer
++                                interval: 100
++                                repeat: false
++                                onTriggered: {
++                                    if (brightnessSlider.pressed) {
++                                        brightnessItem.brightnessPressedValue = 0;
++                                    }
++                                }
++                            }
++                            Timer {
++                                interval: 0
++                                running: true
++                                repeat: false
++                                onTriggered: brightnessSlider.value = Qt.binding(() => screenBrightness.brightness)
++                            }
++                        }
++
++                        Kirigami.Icon {
++                            anchors.horizontalCenter: parent.horizontalCenter
++                            anchors.bottom: parent.bottom
++                            anchors.bottomMargin: Kirigami.Units.smallSpacing * 2
++                            width: Kirigami.Units.iconSizes.smallMedium
++                            height: width
++                            source: "high-brightness"
++                            color: brightnessItem.briRatio > 0.18 ? "#18181c" : "#FFFFFF"
++                        }
++                    }
++                }
++
++                // Volume capsule
++                Item {
++                    id: volumeItem
++                    Layout.fillWidth: true
++                    Layout.fillHeight: true
++                    Layout.minimumWidth: Kirigami.Units.gridUnit * 3
++                    Layout.maximumWidth: Kirigami.Units.gridUnit * 4.5
++
++                    property real volRatio: PreferredDevice.sink ? Math.max(0, Math.min(1, (PreferredDevice.sink.volume - PulseAudio.MinimalVolume) / Math.max(1, PulseAudio.NormalVolume - PulseAudio.MinimalVolume))) : 0
++                    property bool volPressed: volumeSlider.pressed
++
++                    Rectangle {
++                        id: volCapsule
++                        anchors.fill: parent
++                        radius: 22
++                        color: Qt.rgba(1,1,1,0.08)
++                        border.width: 1
++                        border.color: Qt.rgba(1,1,1,0.10)
++                        clip: true
++
++                        Item {
++                            anchors.fill: parent
++                            clip: true
++
++                            Rectangle {
++                                id: volFill
++                                anchors.left: parent.left
++                                anchors.right: parent.right
++                                anchors.bottom: parent.bottom
++                                height: parent.height * volumeItem.volRatio
++                                color: "#FFFFFF"
++                            }
++
++                            Canvas {
++                                id: volWave
++                                anchors.left: parent.left
++                                anchors.right: parent.right
++                                height: Kirigami.Units.gridUnit * 1.2
++                                y: volCapsule.height - volFill.height - height / 2
++                                visible: volumeItem.volRatio > 0.01
++                                opacity: 0.95
++
++                                property real phase: 0
++                                property real amplitude: volumeItem.volPressed ? 6 : 2.5
++                                Behavior on amplitude { NumberAnimation { duration: 180 } }
++
++                                onPhaseChanged: requestPaint()
++                                onAmplitudeChanged: requestPaint()
++                                onWidthChanged: requestPaint()
++                                onHeightChanged: requestPaint()
++                                onYChanged: requestPaint()
++
++                                onPaint: {
++                                    var ctx = getContext("2d");
++                                    ctx.clearRect(0, 0, width, height);
++                                    function drawWave(offset, alpha, ampScale) {
++                                        ctx.beginPath();
++                                        ctx.moveTo(0, height);
++                                        for (var x = 0; x <= width; x += 2) {
++                                            var y = height/2 + Math.sin((x / width) * Math.PI * 2 + phase + offset) * amplitude * ampScale;
++                                            ctx.lineTo(x, y);
++                                        }
++                                        ctx.lineTo(width, height);
++                                        ctx.closePath();
++                                        ctx.fillStyle = "rgba(255,255,255," + alpha + ")";
++                                        ctx.fill();
++                                    }
++                                    drawWave(0, 0.55, 1.0);
++                                    drawWave(1.4, 0.35, 0.8);
++                                }
++
++                                NumberAnimation on phase {
++                                    from: 0
++                                    to: Math.PI * 2
++                                    duration: 1800
++                                    loops: Animation.Infinite
++                                    running: root.actionDrawer && root.actionDrawer.intendedToBeVisible
++                                }
++                            }
++                        }
++
++                        PlasmaComponents.Slider {
++                            id: volumeSlider
++                            anchors.fill: parent
++                            anchors.margins: Kirigami.Units.smallSpacing
++                            orientation: Qt.Vertical
++                            from: PulseAudio.MinimalVolume
++                            to: PulseAudio.NormalVolume
++                            value: PreferredDevice.sink ? PreferredDevice.sink.volume : 0
++                            enabled: PreferredDevice.sink !== null
++                            opacity: 0.01
++
++                            onMoved: {
++                                if (!PreferredDevice.sink) return;
++                                PreferredDevice.sink.volume = value;
++                                if (value <= 0 && !PreferredDevice.sink.muted) PreferredDevice.sink.muted = true;
++                                else if (value > 0 && PreferredDevice.sink.muted) PreferredDevice.sink.muted = false;
++                            }
++
++                            Connections {
++                                target: PreferredDevice.sink
++                                function onVolumeChanged() {
++                                    if (!volumeSlider.pressed && PreferredDevice.sink) volumeSlider.value = PreferredDevice.sink.volume;
++                                }
++                            }
++                        }
++
++                        Kirigami.Icon {
++                            anchors.horizontalCenter: parent.horizontalCenter
++                            anchors.bottom: parent.bottom
++                            anchors.bottomMargin: Kirigami.Units.smallSpacing * 2
++                            width: Kirigami.Units.iconSizes.smallMedium
++                            height: width
++                            source: (PreferredDevice.sink && PreferredDevice.sink.muted) ? "audio-volume-muted" : "audio-volume-high"
++                            color: volumeItem.volRatio > 0.18 ? "#18181c" : "#FFFFFF"
++                        }
 +                    }
 +                }
 +            }
 +        }
 +
-         // Quick settings view
++        // Blok Grid Quick Settings (bawah)
          ColumnLayout {
              Layout.fillWidth: true
-@@ -140,7 +177,7 @@
+             Layout.minimumHeight: rowCount * rowHeight
+-
++            Layout.leftMargin: Kirigami.Units.smallSpacing
++            Layout.rightMargin: Kirigami.Units.smallSpacing
+             opacity: brightnessPressedValue
+ 
+             SwipeView {
+                 id: swipeView
+-                // we need to clip this view here to prevent the other quick settings pages from being visible
+-                // when fullViewProgress is not less then 1 and the base view is no longer being clipped
+                 clip: true
+ 
+                 Layout.fillWidth: true
                  Layout.preferredHeight: rowCount * rowHeight
  
                  Repeater {
@@ -174,7 +480,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                      delegate: Flow {
                          id: flow
                          spacing: 0
-@@ -151,7 +188,7 @@
+@@ -151,7 +464,7 @@
                              model: QS.PaginateModel {
                                  sourceModel: quickSettingsModel
                                  pageSize: root.pageSize
@@ -183,159 +489,33 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                              }
                              delegate: MobileShell.BaseItem {
                                  required property var modelData
-@@ -211,13 +248,143 @@
+@@ -188,7 +501,6 @@
+                 Layout.leftMargin: Kirigami.Units.smallSpacing
+                 Layout.rightMargin: Kirigami.Units.smallSpacing
+ 
+-                // Avoid wasting space when not loaded
+                 Layout.maximumHeight: active ? item.implicitHeight : 0
+ 
+                 active: swipeView.count > 1 ? true: false
+@@ -210,15 +522,6 @@
+                 }
              }
          }
- 
+-
 -        // Brightness slider
 -        BrightnessItem {
 -            id: brightnessItem
 -            Layout.bottomMargin: Kirigami.Units.smallSpacing * 2
 -            Layout.leftMargin: Kirigami.Units.smallSpacing
 -            Layout.rightMargin: Kirigami.Units.smallSpacing
-+        // Vertical capsule sliders (HyperOS-style): Brightness + Volume
-+        RowLayout {
-+            id: slidersRow
-             Layout.fillWidth: true
-+            Layout.leftMargin: Kirigami.Units.largeSpacing
-+            Layout.rightMargin: Kirigami.Units.largeSpacing
-+            Layout.bottomMargin: Kirigami.Units.smallSpacing * 2
-+            Layout.topMargin: Kirigami.Units.smallSpacing
-+            Layout.preferredHeight: Kirigami.Units.gridUnit * 10
-+            spacing: Kirigami.Units.largeSpacing
-+
-+            // Brightness
-+            Item {
-+                id: brightnessItem
-+                Layout.fillWidth: true
-+                Layout.fillHeight: true
-+
-+                property double brightnessPressedValue: 1
-+                Behavior on brightnessPressedValue {
-+                    NumberAnimation { duration: Kirigami.Units.longDuration * 2; easing.type: Easing.InOutQuad }
-+                }
-+
-+                ScreenBrightness.ScreenBrightnessUtil {
-+                    id: screenBrightness
-+                }
-+
-+                Rectangle {
-+                    anchors.fill: parent
-+                    radius: 28
-+                    color: Qt.rgba(1,1,1,0.08)
-+                    border.width: 1
-+                    border.color: Qt.rgba(1,1,1,0.10)
-+                }
-+
-+                ColumnLayout {
-+                    anchors.fill: parent
-+                    anchors.margins: Kirigami.Units.smallSpacing * 2
-+                    spacing: Kirigami.Units.smallSpacing
-+
-+                    PlasmaComponents.Slider {
-+                        id: brightnessSlider
-+                        Layout.fillHeight: true
-+                        Layout.alignment: Qt.AlignHCenter
-+                        orientation: Qt.Vertical
-+                        from: 1
-+                        to: screenBrightness.maxBrightness
-+                        value: screenBrightness.brightness
-+                        onMoved: screenBrightness.brightness = value
-+
-+                        onPressedChanged: {
-+                            if (pressed) {
-+                                brightnessPressedTimer.restart();
-+                            } else {
-+                                brightnessPressedTimer.stop();
-+                                brightnessItem.brightnessPressedValue = 1;
-+                            }
-+                        }
-+
-+                        Timer {
-+                            id: brightnessPressedTimer
-+                            interval: 100
-+                            repeat: false
-+                            onTriggered: {
-+                                if (brightnessSlider.pressed) {
-+                                    brightnessItem.brightnessPressedValue = 0;
-+                                }
-+                            }
-+                        }
-+                        Timer {
-+                            interval: 0
-+                            running: true
-+                            repeat: false
-+                            onTriggered: brightnessSlider.value = Qt.binding(() => screenBrightness.brightness)
-+                        }
-+                    }
-+
-+                    Kirigami.Icon {
-+                        Layout.alignment: Qt.AlignHCenter
-+                        Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
-+                        Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
-+                        source: "high-brightness"
-+                    }
-+                }
-+            }
-+
-+            // Volume
-+            Item {
-+                id: volumeItem
-+                Layout.fillWidth: true
-+                Layout.fillHeight: true
-+
-+                Rectangle {
-+                    anchors.fill: parent
-+                    radius: 28
-+                    color: Qt.rgba(1,1,1,0.08)
-+                    border.width: 1
-+                    border.color: Qt.rgba(1,1,1,0.10)
-+                }
-+
-+                ColumnLayout {
-+                    anchors.fill: parent
-+                    anchors.margins: Kirigami.Units.smallSpacing * 2
-+                    spacing: Kirigami.Units.smallSpacing
-+
-+                    PlasmaComponents.Slider {
-+                        id: volumeSlider
-+                        Layout.fillHeight: true
-+                        Layout.alignment: Qt.AlignHCenter
-+                        orientation: Qt.Vertical
-+                        from: PulseAudio.MinimalVolume
-+                        to: PulseAudio.NormalVolume
-+                        value: PreferredDevice.sink ? PreferredDevice.sink.volume : 0
-+                        enabled: PreferredDevice.sink !== null
-+
-+                        onMoved: {
-+                            if (!PreferredDevice.sink) return;
-+                            PreferredDevice.sink.volume = value;
-+                            if (value <= 0 && !PreferredDevice.sink.muted) PreferredDevice.sink.muted = true;
-+                            else if (value > 0 && PreferredDevice.sink.muted) PreferredDevice.sink.muted = false;
-+                        }
-+
-+                        Connections {
-+                            target: PreferredDevice.sink
-+                            function onVolumeChanged() {
-+                                if (!volumeSlider.pressed && PreferredDevice.sink) volumeSlider.value = PreferredDevice.sink.volume;
-+                            }
-+                        }
-+                    }
-+
-+                    Kirigami.Icon {
-+                        Layout.alignment: Qt.AlignHCenter
-+                        Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
-+                        Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
-+                        source: (PreferredDevice.sink && PreferredDevice.sink.muted) ? "audio-volume-muted" : "audio-volume-high"
-+                    }
-+                }
-+            }
-         }
+-            Layout.fillWidth: true
+-        }
      }
  
+ }
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-28 21:36:13.050035505 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-28 22:09:08.094027768 +0700
 @@ -63,12 +63,16 @@
      background: Item {
          opacity: brightnessPressedValue
@@ -350,9 +530,9 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.
 +            anchors.leftMargin: Kirigami.Units.smallSpacing
 +            anchors.rightMargin: Kirigami.Units.smallSpacing
 +            radius: 28
-+            color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, 0.72)
++            color: Qt.rgba(0.094, 0.094, 0.11, 0.82) // #18181c ~0.82
 +            border.width: 1
-+            border.color: Qt.rgba(1, 1, 1, 0.12)
++            border.color: Qt.rgba(1, 1, 1, 0.10)
  
              Kirigami.Theme.inherit: false
              Kirigami.Theme.colorSet: Kirigami.Theme.Window
