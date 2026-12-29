@@ -232,7 +232,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.q
              Translate {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-30 04:40:56.781832748 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-30 04:53:12.440787514 +0700
 @@ -15,6 +15,11 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -517,7 +517,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                            visible: root.mediaArtist.length > 0
 +                            text: root.mediaArtist
 +                            color: Qt.rgba(1,1,1,0.7)
-+                            font.pixelSize: 9
++                            font.pixelSize: 8
 +                            elide: Text.ElideRight
 +                            horizontalAlignment: Text.AlignHCenter
 +                            maximumLineCount: 1
@@ -687,10 +687,10 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                            implicitHeight: parent.height
 +                            ColumnLayout {
 +                                anchors.fill: parent
-+                                spacing: 2
++                                spacing: 1
 +                                Rectangle {
 +                                    Layout.alignment: Qt.AlignHCenter
-+                                    Layout.preferredWidth: Math.min(parent.width - 12, parent.height - fbLabel.implicitHeight - 4, 40)
++                                    Layout.preferredWidth: Math.min(parent.width - 8, parent.height - fbLabel.implicitHeight - 2, 46)
 +                                    Layout.preferredHeight: Layout.preferredWidth
 +                                    radius: width / 2
 +                                    color: modelData.enabled ? Qt.rgba(0.0, 0.48, 1.0, 0.90) : Qt.rgba(1,1,1,0.16)
@@ -712,7 +712,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                                        id: fbLabel
 +                                        text: modelData.text
 +                                        color: "#FFFFFF"
-+                                        font.pixelSize: 9
++                                        font.pixelSize: 8
 +                                        maximumLineCount: 1
 +                                        property bool overflow: implicitWidth > fbLabelBox.width
 +                                        property real scrollX: 0
@@ -792,12 +792,12 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +
 +                                ColumnLayout {
 +                                    anchors.fill: parent
-+                                    spacing: 4
++                                    spacing: 1
 +
 +                                    Rectangle {
 +                                        id: iconBox
 +                                        Layout.alignment: Qt.AlignHCenter
-+                                        Layout.preferredWidth: Math.min(gridDelegate.width - 12, gridDelegate.height - labelText.implicitHeight - 4, 40)
++                                        Layout.preferredWidth: Math.min(gridDelegate.width - 8, gridDelegate.height - labelText.implicitHeight - 2, 46)
 +                                        Layout.preferredHeight: Layout.preferredWidth
 +                                        radius: width / 2
 +                                        color: (normalDelegate.qsItem && normalDelegate.qsItem.enabled) ? Qt.rgba(0.0, 0.48, 1.0, 0.90) : Qt.rgba(1,1,1,0.16)
@@ -849,7 +849,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                                            id: labelText
 +                                            text: normalDelegate.qsItem ? normalDelegate.qsItem.text : ""
 +                                            color: "#FFFFFF"
-+                                            font.pixelSize: 9
++                                            font.pixelSize: 8
 +                                            maximumLineCount: 1
 +                                            property bool overflow: implicitWidth > labelBox.width
 +                                            property real scrollX: 0
@@ -947,12 +947,12 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +
 +                                ColumnLayout {
 +                                    anchors.fill: parent
-+                                    anchors.margins: 4
-+                                    spacing: 4
++                                    anchors.margins: 2
++                                    spacing: 1
 +
 +                                    Rectangle {
 +                                        Layout.alignment: Qt.AlignHCenter
-+                                        Layout.preferredWidth: Math.min(editDelegate.width - 12, editDelegate.height - editLabel.implicitHeight - 4, 40)
++                                        Layout.preferredWidth: Math.min(editDelegate.width - 8, editDelegate.height - editLabel.implicitHeight - 2, 46)
 +                                        Layout.preferredHeight: Layout.preferredWidth
 +                                        radius: width / 2
 +                                        color: (editDelegate.qsItem && editDelegate.qsItem.enabled) ? Qt.rgba(0.0, 0.48, 1.0, 0.90) : Qt.rgba(1,1,1,0.16)
@@ -979,7 +979,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                                            id: editLabel
 +                                            text: editDelegate.qsItem ? editDelegate.qsItem.text : ""
 +                                            color: "#FFFFFF"
-+                                            font.pixelSize: 9
++                                            font.pixelSize: 8
 +                                            maximumLineCount: 1
 +                                            property bool overflow: implicitWidth > editLabelBox.width
 +                                            property real scrollX: 0
