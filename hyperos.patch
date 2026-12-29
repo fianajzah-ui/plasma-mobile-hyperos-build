@@ -232,7 +232,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.q
              Translate {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-30 04:53:12.440787514 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-30 05:14:41.836321850 +0700
 @@ -15,6 +15,11 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -250,31 +250,34 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
      required property QS.QuickSettingsModel quickSettingsModel
  
 -    readonly property real columns: Math.round(Math.min(6, Math.max(ShellSettings.Settings.quickSettingsColumns, width / intendedColumnWidth)))
+-    readonly property real columnWidth: Math.floor(width / columns)
 +    readonly property real columns: 4
-     readonly property real columnWidth: Math.floor(width / columns)
++    readonly property real columnWidth: width / 4
      readonly property int minimizedColumns: Math.round(Math.min(8, Math.max(5, width / intendedMinimizedColumnWidth)))
      readonly property real minimizedColumnWidth: Math.floor(width / minimizedColumns)
  
 -    readonly property real rowHeight: columnWidth * 0.7
-+    readonly property real rowHeight: Math.round(columnWidth * 0.88)
++    readonly property real rowHeight: columnWidth * 0.82
      readonly property real fullHeight: fullView.implicitHeight
  
      readonly property real intendedColumnWidth: Kirigami.Units.gridUnit * 7
-@@ -45,10 +50,9 @@
+@@ -43,21 +48,77 @@
  
-     readonly property int columnCount: Math.floor(width/columnWidth)
-     readonly property int rowCount: {
+     property real fullViewProgress: 1
+ 
+-    readonly property int columnCount: Math.floor(width/columnWidth)
+-    readonly property int rowCount: {
 -        let totalRows = Math.ceil(quickSettingsCount / columnCount);
 -        let maxRows = 5; // more than 5 is just disorienting
 -        let targetRows = Math.floor(Window.height * 0.65 / rowHeight);
 -        return Math.min(maxRows, Math.min(totalRows, targetRows));
-+        let totalRows = Math.ceil(Math.max(0, quickSettingsCount - 2) / columnCount);
-+        let maxRows = 4;
-+        return Math.min(maxRows, Math.max(1, totalRows));
-     }
+-    }
++    readonly property int columnCount: 4
++    readonly property int rowCount: 3
  
-     readonly property int pageSize: rowCount * columnCount
-@@ -56,8 +60,65 @@
+-    readonly property int pageSize: rowCount * columnCount
++    readonly property int pageSize: 12
+     readonly property int quickSettingsCount: quickSettingsModel.count
  
      readonly property alias brightnessPressedValue: brightnessItem.brightnessPressedValue
  
@@ -309,12 +312,16 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +    ListModel { id: editOrderModel }
 +
 +    function ensureEditOrderModel() {
-+        const want = Math.max(0, quickSettingsCount - 2);
-+        if (want === 0) return;
++        const available = Math.max(0, quickSettingsCount - 2);
++        const want = 12; // fixed 4x3
++        if (editOrderModel.count === want && !customOrderActive) {
++            // still ensure we have placeholders if needed
++        }
 +        if (editOrderModel.count === want) return;
 +        editOrderModel.clear();
-+        for (let i = 2; i < quickSettingsCount; i++) {
-+            editOrderModel.append({ "sourceIndex": i });
++        for (let i = 0; i < want; i++) {
++            const src = (i < available) ? (2 + i) : -1;
++            editOrderModel.append({ "sourceIndex": src });
 +        }
 +    }
 +
@@ -341,12 +348,13 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
      }
  
      // return to the first page when the action drawer is closed
-@@ -122,56 +183,497 @@
+@@ -122,56 +183,524 @@
          anchors.top: minimizedView.bottom
          anchors.left: parent.left
          anchors.right: parent.right
 +        spacing: Kirigami.Units.mediumSpacing
-+
+ 
+-        // Quick settings view
 +        // Header control center: indikator kiri, tombol settings kanan
 +        RowLayout {
 +            Layout.fillWidth: true
@@ -370,8 +378,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                    color: "#FFFFFF"
 +                }
 +            }
- 
--        // Quick settings view
++
 +            Item { Layout.fillWidth: true }
 +
 +            Rectangle {
@@ -490,7 +497,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                                visible: status === Image.Ready && root.mediaArt !== ""
 +                                asynchronous: true
 +                            }
-+
+ 
 +                            Kirigami.Icon {
 +                                anchors.centerIn: parent
 +                                width: Kirigami.Units.iconSizes.medium
@@ -522,7 +529,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                            horizontalAlignment: Text.AlignHCenter
 +                            maximumLineCount: 1
 +                        }
- 
++
 +                        RowLayout {
 +                            Layout.alignment: Qt.AlignHCenter
 +                            spacing: Kirigami.Units.largeSpacing
@@ -662,68 +669,87 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +            opacity: brightnessPressedValue
 +
 +            // Fallback if order model not ready yet
-+            Flow {
++            GridLayout {
 +                visible: !root.editMode && editOrderModel.count === 0
 +                Layout.fillWidth: true
 +                Layout.preferredHeight: visible ? rowCount * rowHeight : 0
-+                spacing: Kirigami.Units.smallSpacing / 2
++                columns: 4
++                rows: 3
++                columnSpacing: 4
++                rowSpacing: 4
                  Repeater {
 -                    model: Math.ceil(quickSettingsCount / pageSize)
 -                    delegate: Flow {
 -                        id: flow
 -                        spacing: 0
-+                    model: QS.PaginateModel {
-+                        sourceModel: root.quickSettingsModel
-+                        pageSize: Math.max(0, root.quickSettingsCount - 2)
-+                        firstItem: 2
-+                    }
-+                    delegate: MobileShell.BaseItem {
-+                        required property var modelData
-+                        height: root.rowHeight
-+                        width: root.columnWidth
-+                        padding: 0
-+                        contentItem: Item {
-+                            implicitWidth: parent.width
-+                            implicitHeight: parent.height
-+                            ColumnLayout {
-+                                anchors.fill: parent
-+                                spacing: 1
-+                                Rectangle {
-+                                    Layout.alignment: Qt.AlignHCenter
-+                                    Layout.preferredWidth: Math.min(parent.width - 8, parent.height - fbLabel.implicitHeight - 2, 46)
-+                                    Layout.preferredHeight: Layout.preferredWidth
-+                                    radius: width / 2
-+                                    color: modelData.enabled ? Qt.rgba(0.0, 0.48, 1.0, 0.90) : Qt.rgba(1,1,1,0.16)
-+                                    border.width: 1
-+                                    border.color: modelData.enabled ? Qt.rgba(0.0, 0.48, 1.0, 0.90) : Qt.rgba(1,1,1,0.15)
-+                                    Kirigami.Icon { anchors.centerIn: parent; width: Kirigami.Units.iconSizes.smallMedium; height: width; source: modelData.icon; color: "#FFFFFF" }
-+                                    MouseArea {
-+                                        anchors.fill: parent
-+                                        onClicked: { if (actionDrawer.restrictedPermissions) { actionDrawer.permissionsRequested(); return; } modelData.toggle(); }
-+                                        onPressAndHold: { if (actionDrawer.restrictedPermissions) { actionDrawer.permissionsRequested(); return; } if (modelData.settingsCommand) { actionDrawer.close(); modelData.settingsCommand(); } else { modelData.toggle(); } }
++                    model: 12
++                    delegate: Item {
++                        Layout.fillWidth: true
++                        Layout.fillHeight: true
++                        Layout.preferredWidth: 0
++                        Layout.preferredHeight: 0
++                        property int srcIndex: index + 2
++                        property var qsItem: null
++                        opacity: qsItem ? 1 : 0
++                        enabled: !!qsItem
++                        Repeater {
++                            model: QS.PaginateModel {
++                                sourceModel: root.quickSettingsModel
++                                pageSize: 1
++                                firstItem: srcIndex
++                            }
++                            delegate: Item {
++                                required property var modelData
++                                visible: false
++                                Component.onCompleted: if (srcIndex < root.quickSettingsCount) qsItem = modelData
++                            }
++                        }
++                        MobileShell.BaseItem {
++                            anchors.fill: parent
++                            padding: 2
++                            contentItem: Item {
++                                implicitWidth: parent.width
++                                implicitHeight: parent.height
++                                ColumnLayout {
++                                    anchors.fill: parent
++                                    spacing: 2
++                                    Rectangle {
++                                        Layout.alignment: Qt.AlignHCenter
++                                        Layout.preferredWidth: Math.min(parent.width - 8, parent.height - fbLabel.implicitHeight - 2, 42)
++                                        Layout.preferredHeight: Layout.preferredWidth
++                                        radius: width / 2
++                                        color: (qsItem && qsItem.enabled) ? Qt.rgba(0.0, 0.48, 1.0, 0.90) : Qt.rgba(1,1,1,0.16)
++                                        border.width: 1
++                                        border.color: (qsItem && qsItem.enabled) ? Qt.rgba(0.0, 0.48, 1.0, 0.90) : Qt.rgba(1,1,1,0.15)
++                                        Kirigami.Icon { anchors.centerIn: parent; width: Kirigami.Units.iconSizes.smallMedium; height: width; source: qsItem ? qsItem.icon : ""; color: "#FFFFFF" }
++                                        MouseArea {
++                                            anchors.fill: parent
++                                            onClicked: { if (!qsItem) return; if (actionDrawer.restrictedPermissions) { actionDrawer.permissionsRequested(); return; } qsItem.toggle(); }
++                                            onPressAndHold: { if (!qsItem) return; if (actionDrawer.restrictedPermissions) { actionDrawer.permissionsRequested(); return; } if (qsItem.settingsCommand) { actionDrawer.close(); qsItem.settingsCommand(); } else { qsItem.toggle(); } }
++                                        }
 +                                    }
-+                                }
-+                                Item {
-+                                    id: fbLabelBox
-+                                    Layout.fillWidth: true
-+                                    Layout.preferredHeight: fbLabel.implicitHeight
-+                                    clip: true
-+                                    Text {
-+                                        id: fbLabel
-+                                        text: modelData.text
-+                                        color: "#FFFFFF"
-+                                        font.pixelSize: 8
-+                                        maximumLineCount: 1
-+                                        property bool overflow: implicitWidth > fbLabelBox.width
-+                                        property real scrollX: 0
-+                                        x: overflow ? scrollX : Math.max(0, (fbLabelBox.width - implicitWidth) / 2)
-+                                        SequentialAnimation on scrollX {
-+                                            running: fbLabel.overflow && fbLabelBox.width > 0
-+                                            loops: Animation.Infinite
-+                                            PauseAnimation { duration: 1200 }
-+                                            NumberAnimation { from: 0; to: -(fbLabel.implicitWidth - fbLabelBox.width + 6); duration: Math.max(1200, (fbLabel.implicitWidth - fbLabelBox.width) * 50); easing.type: Easing.Linear }
-+                                            PauseAnimation { duration: 800 }
-+                                            NumberAnimation { to: 0; duration: 250 }
++                                    Item {
++                                        id: fbLabelBox
++                                        Layout.fillWidth: true
++                                        Layout.preferredHeight: fbLabel.implicitHeight
++                                        clip: true
++                                        Text {
++                                            id: fbLabel
++                                            text: qsItem ? qsItem.text : ""
++                                            color: "#FFFFFF"
++                                            font.pixelSize: 9
++                                            maximumLineCount: 1
++                                            property bool overflow: implicitWidth > fbLabelBox.width
++                                            property real scrollX: 0
++                                            x: overflow ? scrollX : Math.max(0, (fbLabelBox.width - implicitWidth) / 2)
++                                            SequentialAnimation on scrollX {
++                                                running: fbLabel.overflow && fbLabelBox.width > 0
++                                                loops: Animation.Infinite
++                                                PauseAnimation { duration: 1200 }
++                                                NumberAnimation { from: 0; to: -(fbLabel.implicitWidth - fbLabelBox.width + 6); duration: Math.max(1200, (fbLabel.implicitWidth - fbLabelBox.width) * 50); easing.type: Easing.Linear }
++                                                PauseAnimation { duration: 800 }
++                                                NumberAnimation { to: 0; duration: 250 }
++                                            }
 +                                        }
 +                                    }
 +                                }
@@ -732,23 +758,31 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                    }
 +                }
 +            }
-+
+ 
 +            // Normal grid (follows editOrderModel order for session reorder)
-+            Flow {
++            GridLayout {
 +                id: normalFlow
 +                visible: !root.editMode && editOrderModel.count > 0
 +                Layout.fillWidth: true
 +                Layout.preferredHeight: visible ? rowCount * rowHeight : 0
-+                spacing: Kirigami.Units.smallSpacing / 2
- 
++                columns: 4
++                rows: 3
++                columnSpacing: 4
++                rowSpacing: 4
++
 +                Repeater {
 +                    model: editOrderModel
 +                    delegate: Item {
 +                        id: normalDelegate
                          required property int index
 +                        required property int sourceIndex
-+                        width: root.columnWidth
-+                        height: root.rowHeight
++                        Layout.fillWidth: true
++                        Layout.fillHeight: true
++                        Layout.preferredWidth: 0
++                        Layout.preferredHeight: 0
++                        visible: true
++                        opacity: sourceIndex >= 0 ? 1 : 0
++                        enabled: sourceIndex >= 0
  
 +                        property var qsItem: null
                          Repeater {
@@ -758,13 +792,13 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 -                                firstItem: pageSize * flow.index
 +                                sourceModel: root.quickSettingsModel
 +                                pageSize: 1
-+                                firstItem: normalDelegate.sourceIndex
++                                firstItem: normalDelegate.sourceIndex >= 0 ? normalDelegate.sourceIndex : 0
                              }
 -                            delegate: MobileShell.BaseItem {
 +                            delegate: Item {
                                  required property var modelData
 +                                visible: false
-+                                Component.onCompleted: normalDelegate.qsItem = modelData
++                                Component.onCompleted: if (normalDelegate.sourceIndex >= 0) normalDelegate.qsItem = modelData
 +                            }
 +                        }
  
@@ -783,7 +817,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 -                                    toggleFunction: modelData.toggle
 +                        MobileShell.BaseItem {
 +                            anchors.fill: parent
-+                            padding: 0
++                            padding: 2
 +
 +                            contentItem: Item {
 +                                id: gridDelegate
@@ -792,12 +826,12 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +
 +                                ColumnLayout {
 +                                    anchors.fill: parent
-+                                    spacing: 1
++                                    spacing: 2
 +
 +                                    Rectangle {
 +                                        id: iconBox
 +                                        Layout.alignment: Qt.AlignHCenter
-+                                        Layout.preferredWidth: Math.min(gridDelegate.width - 8, gridDelegate.height - labelText.implicitHeight - 2, 46)
++                                        Layout.preferredWidth: Math.min(gridDelegate.width - 8, gridDelegate.height - labelText.implicitHeight - 2, 42)
 +                                        Layout.preferredHeight: Layout.preferredWidth
 +                                        radius: width / 2
 +                                        color: (normalDelegate.qsItem && normalDelegate.qsItem.enabled) ? Qt.rgba(0.0, 0.48, 1.0, 0.90) : Qt.rgba(1,1,1,0.16)
@@ -849,7 +883,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                                            id: labelText
 +                                            text: normalDelegate.qsItem ? normalDelegate.qsItem.text : ""
 +                                            color: "#FFFFFF"
-+                                            font.pixelSize: 8
++                                            font.pixelSize: 9
 +                                            maximumLineCount: 1
 +                                            property bool overflow: implicitWidth > labelBox.width
 +                                            property real scrollX: 0
@@ -871,7 +905,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                                      }
                                  }
                              }
-@@ -180,44 +682,152 @@
+@@ -180,44 +709,159 @@
                  }
              }
  
@@ -906,11 +940,14 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 -                sourceComponent: PageIndicator {
 -                    count: swipeView.count
 -                    currentIndex: swipeView.currentIndex
-+                Flow {
++                GridLayout {
 +                    id: editFlow
 +                    Layout.fillWidth: true
 +                    Layout.preferredHeight: rowCount * rowHeight
-+                    spacing: Kirigami.Units.smallSpacing / 2
++                    columns: 4
++                    rows: 3
++                    columnSpacing: 4
++                    rowSpacing: 4
 +
 +                    Repeater {
 +                        model: editOrderModel
@@ -918,8 +955,12 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                            id: editDelegate
 +                            required property int index
 +                            required property int sourceIndex
-+                            width: root.columnWidth
-+                            height: root.rowHeight
++                            Layout.fillWidth: true
++                            Layout.fillHeight: true
++                            Layout.preferredWidth: 0
++                            Layout.preferredHeight: 0
++                            opacity: sourceIndex >= 0 ? 1 : 0
++                            enabled: sourceIndex >= 0
 +
 +                            property var qsItem: null
 +                            Repeater {
@@ -952,7 +993,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +
 +                                    Rectangle {
 +                                        Layout.alignment: Qt.AlignHCenter
-+                                        Layout.preferredWidth: Math.min(editDelegate.width - 8, editDelegate.height - editLabel.implicitHeight - 2, 46)
++                                        Layout.preferredWidth: Math.min(editDelegate.width - 8, editDelegate.height - editLabel.implicitHeight - 2, 42)
 +                                        Layout.preferredHeight: Layout.preferredWidth
 +                                        radius: width / 2
 +                                        color: (editDelegate.qsItem && editDelegate.qsItem.enabled) ? Qt.rgba(0.0, 0.48, 1.0, 0.90) : Qt.rgba(1,1,1,0.16)
@@ -979,7 +1020,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                                            id: editLabel
 +                                            text: editDelegate.qsItem ? editDelegate.qsItem.text : ""
 +                                            color: "#FFFFFF"
-+                                            font.pixelSize: 8
++                                            font.pixelSize: 9
 +                                            maximumLineCount: 1
 +                                            property bool overflow: implicitWidth > editLabelBox.width
 +                                            property real scrollX: 0
@@ -1009,11 +1050,11 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                                    onPositionChanged: {
 +                                        if (!drag.active) return;
 +                                        var center = editDelegate.mapToItem(editFlow, editDelegate.width/2, editDelegate.height/2);
-+                                        var col = Math.floor(center.x / root.columnWidth);
-+                                        var row = Math.floor(center.y / root.rowHeight);
-+                                        col = Math.max(0, Math.min(root.columnCount - 1, col));
-+                                        row = Math.max(0, Math.min(root.rowCount - 1, row));
-+                                        var target = Math.max(0, Math.min(editOrderModel.count - 1, row * root.columnCount + col));
++                                        var col = Math.floor(center.x / (editFlow.width / 4));
++                                        var row = Math.floor(center.y / (editFlow.height / 3));
++                                        col = Math.max(0, Math.min(3, col));
++                                        row = Math.max(0, Math.min(2, row));
++                                        var target = Math.max(0, Math.min(editOrderModel.count - 1, row * 4 + col));
 +                                        if (target !== editDelegate.index) {
 +                                            editOrderModel.move(editDelegate.index, target, 1);
 +                                            root.editSelected = target;
