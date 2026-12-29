@@ -113,7 +113,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.q
              Translate {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 07:29:42.785682073 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 07:39:46.296280998 +0700
 @@ -15,6 +15,9 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -308,9 +308,9 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                            Layout.alignment: Qt.AlignHCenter
 +                            spacing: Kirigami.Units.largeSpacing
 +
-+                            Kirigami.Icon { source: "media-skip-backward"; width: Kirigami.Units.iconSizes.smallMedium; height: width; color: "rgba(255,255,255,0.85)" }
-+                            Kirigami.Icon { source: "media-playback-start"; width: Kirigami.Units.iconSizes.smallMedium; height: width; color: "rgba(255,255,255,0.85)" }
-+                            Kirigami.Icon { source: "media-skip-forward"; width: Kirigami.Units.iconSizes.smallMedium; height: width; color: "rgba(255,255,255,0.85)" }
++                            Kirigami.Icon { source: "media-skip-backward"; width: Kirigami.Units.iconSizes.smallMedium; height: width; color: Qt.rgba(1,1,1,0.85) }
++                            Kirigami.Icon { source: "media-playback-start"; width: Kirigami.Units.iconSizes.smallMedium; height: width; color: Qt.rgba(1,1,1,0.85) }
++                            Kirigami.Icon { source: "media-skip-forward"; width: Kirigami.Units.iconSizes.smallMedium; height: width; color: Qt.rgba(1,1,1,0.85) }
 +                        }
 +                    }
 +                }
