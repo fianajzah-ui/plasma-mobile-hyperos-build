@@ -232,7 +232,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.q
              Translate {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 20:32:03.529239506 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-30 04:21:43.609499851 +0700
 @@ -15,6 +15,11 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -690,7 +690,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                                spacing: 2
 +                                Rectangle {
 +                                    Layout.alignment: Qt.AlignHCenter
-+                                    Layout.preferredWidth: Math.min(parent.width - 6, parent.height - fbLabel.implicitHeight - 4, 48)
++                                    Layout.preferredWidth: Math.min(parent.width - 10, parent.height - fbLabel.implicitHeight - 6, 52)
 +                                    Layout.preferredHeight: Layout.preferredWidth
 +                                    radius: width / 2
 +                                    color: modelData.enabled ? Qt.rgba(0.0, 0.48, 1.0, 0.90) : Qt.rgba(1,1,1,0.16)
@@ -774,7 +774,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                                    Rectangle {
 +                                        id: iconBox
 +                                        Layout.alignment: Qt.AlignHCenter
-+                                        Layout.preferredWidth: Math.min(gridDelegate.width - 6, gridDelegate.height - labelText.implicitHeight - 4, 48)
++                                        Layout.preferredWidth: Math.min(gridDelegate.width - 10, gridDelegate.height - labelText.implicitHeight - 6, 52)
 +                                        Layout.preferredHeight: Layout.preferredWidth
 +                                        radius: width / 2
 +                                        color: (normalDelegate.qsItem && normalDelegate.qsItem.enabled) ? Qt.rgba(0.0, 0.48, 1.0, 0.90) : Qt.rgba(1,1,1,0.16)
@@ -898,10 +898,10 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                            Rectangle {
 +                                anchors.fill: parent
 +                                anchors.margins: 2
-+                                radius: 12
++                                radius: width / 2
 +                                color: root.editSelected === editDelegate.index ? Qt.rgba(0.0,0.48,1.0,0.25) : "transparent"
 +                                border.width: root.editSelected === editDelegate.index ? 2 : 1
-+                                border.color: root.editSelected === editDelegate.index ? "#4DA3FF" : Qt.rgba(1,1,1,0.20)
++                                border.color: root.editSelected === editDelegate.index ? "#4DA3FF" : Qt.rgba(1,1,1,0.10)
 +
 +                                ColumnLayout {
 +                                    anchors.fill: parent
@@ -910,7 +910,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +
 +                                    Rectangle {
 +                                        Layout.alignment: Qt.AlignHCenter
-+                                        Layout.preferredWidth: Math.min(editDelegate.width - 8, editDelegate.height - editLabel.implicitHeight - 4, 48)
++                                        Layout.preferredWidth: Math.min(editDelegate.width - 10, editDelegate.height - editLabel.implicitHeight - 6, 52)
 +                                        Layout.preferredHeight: Layout.preferredWidth
 +                                        radius: width / 2
 +                                        color: (editDelegate.qsItem && editDelegate.qsItem.enabled) ? Qt.rgba(0.0, 0.48, 1.0, 0.90) : Qt.rgba(1,1,1,0.16)
