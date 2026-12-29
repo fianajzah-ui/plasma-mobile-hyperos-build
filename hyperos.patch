@@ -41,7 +41,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml 
          startSwipe();
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml
 --- a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-29 17:28:25.737675995 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-29 17:51:55.755940819 +0700
 @@ -31,6 +31,29 @@
  
      readonly property alias brightnessPressedValue: quickSettings.brightnessPressedValue
@@ -77,12 +77,12 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml
      }
  
 -    // Background color
-+    // Background color - glass/translucent
++    // Background color - full transparent glass
 +    Rectangle {
 +        anchors.fill: parent
-+        color: Qt.rgba(0.08, 0.08, 0.10, 0.28)
++        color: Qt.rgba(1, 1, 1, 0.06)
 +        border.width: 1
-+        border.color: Qt.rgba(1, 1, 1, 0.10)
++        border.color: Qt.rgba(1, 1, 1, 0.12)
 +        opacity: Math.max(0, Math.min(brightnessPressedValue, actionDrawer.offset / root.minimizedQuickSettingsOffset))
 +    }
      Rectangle {
@@ -92,7 +92,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml
 -                       Kirigami.Theme.backgroundColor.b,
 -                       0.9)
 -        Behavior on color { ColorAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutQuad } }
-+        color: Qt.rgba(1, 1, 1, 0.04)
++        color: "transparent"
          opacity: Math.max(0, Math.min(brightnessPressedValue, actionDrawer.offset / root.minimizedQuickSettingsOffset))
      }
  
@@ -205,7 +205,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.q
              Translate {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 17:23:34.857909840 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 17:51:43.053008938 +0700
 @@ -15,6 +15,9 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -245,7 +245,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
      }
  
      readonly property int pageSize: rowCount * columnCount
-@@ -122,28 +124,272 @@
+@@ -122,28 +124,271 @@
          anchors.top: minimizedView.bottom
          anchors.left: parent.left
          anchors.right: parent.right
@@ -349,14 +349,13 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                Layout.preferredHeight: Kirigami.Units.gridUnit * 10
 +                spacing: Kirigami.Units.smallSpacing
 +
-+                // Music player card (hidden: music belongs in notification drawer)
++                // Music player card (kotak persegi)
 +                Rectangle {
 +                    id: musicCard
-+                    visible: false
-+                    Layout.preferredWidth: 0
-+                    Layout.preferredHeight: 0
-+                    Layout.maximumWidth: 0
-+                    Layout.fillHeight: false
++                    Layout.preferredHeight: Kirigami.Units.gridUnit * 10
++                    Layout.preferredWidth: Kirigami.Units.gridUnit * 10
++                    Layout.maximumWidth: height
++                    Layout.fillHeight: true
 +                    radius: 22
 +                    color: Qt.rgba(1,1,1,0.16)
 +                    border.width: 1
@@ -524,7 +523,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
  
                          required property int index
  
-@@ -151,27 +397,76 @@
+@@ -151,27 +396,76 @@
                              model: QS.PaginateModel {
                                  sourceModel: quickSettingsModel
                                  pageSize: root.pageSize
@@ -615,7 +614,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                                      }
                                  }
                              }
-@@ -188,7 +483,6 @@
+@@ -188,7 +482,6 @@
                  Layout.leftMargin: Kirigami.Units.smallSpacing
                  Layout.rightMargin: Kirigami.Units.smallSpacing
  
@@ -623,7 +622,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                  Layout.maximumHeight: active ? item.implicitHeight : 0
  
                  active: swipeView.count > 1 ? true: false
-@@ -210,15 +504,6 @@
+@@ -210,15 +503,6 @@
                  }
              }
          }
@@ -641,7 +640,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
  }
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-29 17:25:42.480290457 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-29 17:52:02.984098361 +0700
 @@ -63,28 +63,33 @@
      background: Item {
          opacity: brightnessPressedValue
@@ -656,7 +655,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.
 +            anchors.rightMargin: 0
              radius: 0
 +            // full transparent glass
-+            color: Qt.rgba(0.10, 0.10, 0.12, 0.20)
++            color: Qt.rgba(1, 1, 1, 0.05)
 +            border.width: 0
  
              Kirigami.Theme.inherit: false
@@ -669,7 +668,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.
 +            anchors.bottomMargin: shadow.height
 +            color: "transparent"
 +            border.width: 1
-+            border.color: Qt.rgba(1, 1, 1, 0.10)
++            border.color: Qt.rgba(1, 1, 1, 0.12)
          }
  
          Rectangle {
@@ -1280,7 +1279,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCe
 +}
 diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml
 --- a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	1970-01-01 07:00:00.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	2026-12-29 17:29:07.793750019 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	2026-12-29 17:51:49.435657772 +0700
 @@ -0,0 +1,253 @@
 +import QtQuick
 +import QtQuick.Layouts
@@ -1412,8 +1411,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.q
 +
 +                FrameAnimation {
 +                    id: waveAnim
-+                    // Gentle when idle, faster when dragging
-+                    running: root.visible
++                    // Only animate while touched/dragged
++                    running: root.visible && root.pressed
 +                    onTriggered: {
 +                        var dt = frameTime > 0 ? frameTime : 1/60;
 +                        var speed = root.pressed ? 2.6 : 1.0;
