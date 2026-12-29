@@ -587,7 +587,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.
          Rectangle {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-29 06:47:36.183403926 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-29 07:06:48.363797200 +0700
 @@ -33,22 +33,22 @@
              anchors.right: parent.right
              height: parent.height
@@ -630,12 +630,11 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDel
          }
  
          ColumnLayout {
-@@ -89,17 +90,19 @@
+@@ -89,17 +90,17 @@
              MobileShell.MarqueeLabel {
                  Layout.fillWidth: true
                  inputText: root.text
 -                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.75 // TODO base height off of size of delegate
-+                textColor: "#1F1F1F"
 +                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.9
                  font.weight: Font.Bold
              }
@@ -644,8 +643,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDel
                  // if no status is given, just use On/Off
                  inputText: root.status ? root.status : (root.enabled ? i18n("On") : i18n("Off"))
 -                opacity: 0.6
-+                textColor: "#444444"
-+                opacity: 0.9
++                opacity: 0.75
  
                  Layout.fillWidth: true
 -                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.75
