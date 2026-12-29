@@ -232,7 +232,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.q
              Translate {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 19:44:10.589582691 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 19:49:34.156608323 +0700
 @@ -15,6 +15,9 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -258,7 +258,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
      readonly property real fullHeight: fullView.implicitHeight
  
      readonly property real intendedColumnWidth: Kirigami.Units.gridUnit * 7
-@@ -45,19 +48,51 @@
+@@ -45,19 +48,49 @@
  
      readonly property int columnCount: Math.floor(width/columnWidth)
      readonly property int rowCount: {
@@ -281,7 +281,9 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +    ListModel { id: editOrderModel }
 +
 +    function ensureEditOrderModel() {
-+        if (editOrderModel.count === Math.max(0, quickSettingsCount - 2)) return;
++        const want = Math.max(0, quickSettingsCount - 2);
++        if (want === 0) return;
++        if (editOrderModel.count === want) return;
 +        editOrderModel.clear();
 +        for (let i = 2; i < quickSettingsCount; i++) {
 +            editOrderModel.append({ "sourceIndex": i });
@@ -296,18 +298,14 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +
 +    function saveEditMode() {
 +        // Session-only save: keep editOrderModel order for display.
-+        customOrderActive = true;
++        customOrderActive = editOrderModel.count > 0;
 +        editSelected = -1;
 +        editMode = false;
 +    }
 +
 +    Component.onCompleted: ensureEditOrderModel()
-+    Connections {
-+        target: root
-+        function onQuickSettingsCountChanged() {
-+            if (!root.editMode && !root.customOrderActive) root.ensureEditOrderModel();
-+        }
-+    }
++    onQuickSettingsCountChanged: if (!editMode && !customOrderActive) ensureEditOrderModel()
++    onQuickSettingsModelChanged: if (!editMode && !customOrderActive) ensureEditOrderModel()
  
      function resetSwipeView() {
 -        swipeView.currentIndex = 0;
@@ -315,18 +313,15 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
      }
  
      // return to the first page when the action drawer is closed
-@@ -122,56 +157,359 @@
+@@ -122,56 +155,404 @@
          anchors.top: minimizedView.bottom
          anchors.left: parent.left
          anchors.right: parent.right
 +        spacing: Kirigami.Units.mediumSpacing
- 
--        // Quick settings view
--        ColumnLayout {
++
 +        // Header control center: indikator kiri, tombol settings kanan
 +        RowLayout {
-             Layout.fillWidth: true
--            Layout.minimumHeight: rowCount * rowHeight
++            Layout.fillWidth: true
 +            Layout.leftMargin: Kirigami.Units.gridUnit
 +            Layout.rightMargin: Kirigami.Units.gridUnit
 +            Layout.topMargin: Kirigami.Units.mediumSpacing
@@ -347,15 +342,9 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                    color: "#FFFFFF"
 +                }
 +            }
- 
--            opacity: brightnessPressedValue
++
 +            Item { Layout.fillWidth: true }
- 
--            SwipeView {
--                id: swipeView
--                // we need to clip this view here to prevent the other quick settings pages from being visible
--                // when fullViewProgress is not less then 1 and the base view is no longer being clipped
--                clip: true
++
 +            Rectangle {
 +                width: Kirigami.Units.iconSizes.smallMedium + Kirigami.Units.smallSpacing
 +                height: width
@@ -381,28 +370,31 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                }
 +            }
 +        }
-+
+ 
+-        // Quick settings view
 +        // Blok Utama (atas)
-+        ColumnLayout {
+         ColumnLayout {
 +            id: topBlock
-+            Layout.fillWidth: true
+             Layout.fillWidth: true
+-            Layout.minimumHeight: rowCount * rowHeight
 +            Layout.leftMargin: Kirigami.Units.gridUnit
 +            Layout.rightMargin: Kirigami.Units.gridUnit
 +            Layout.topMargin: Kirigami.Units.mediumSpacing
 +            spacing: 14
  
+-            opacity: brightnessPressedValue
 +            // Baris 1: Wi-Fi dan Mobile Data bersebelahan
 +            RowLayout {
-                 Layout.fillWidth: true
--                Layout.preferredHeight: rowCount * rowHeight
++                Layout.fillWidth: true
 +                Layout.preferredHeight: Kirigami.Units.gridUnit * 4.2
 +                spacing: 14
  
-                 Repeater {
--                    model: Math.ceil(quickSettingsCount / pageSize)
--                    delegate: Flow {
--                        id: flow
--                        spacing: 0
+-            SwipeView {
+-                id: swipeView
+-                // we need to clip this view here to prevent the other quick settings pages from being visible
+-                // when fullViewProgress is not less then 1 and the base view is no longer being clipped
+-                clip: true
++                Repeater {
 +                    model: QS.PaginateModel {
 +                        sourceModel: root.quickSettingsModel
 +                        pageSize: 2
@@ -427,10 +419,11 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                    }
 +                }
 +            }
-+
+ 
 +            // Baris 2: Music kotak + Brightness + Volume (lebih lebar, panjang)
 +            RowLayout {
-+                Layout.fillWidth: true
+                 Layout.fillWidth: true
+-                Layout.preferredHeight: rowCount * rowHeight
 +                Layout.preferredHeight: Kirigami.Units.gridUnit * 10
 +                spacing: Kirigami.Units.smallSpacing
 +
@@ -519,7 +512,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                            screenBrightness.brightness = newValue;
 +                        }
 +                    }
- 
++
 +                    Timer {
 +                        id: brightnessPressedTimer
 +                        interval: 100
@@ -546,7 +539,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                        onTriggered: brightnessSlider.value = Qt.binding(() => screenBrightness.brightness)
 +                    }
 +                }
-+
+ 
 +                // Volume capsule (lebih lebar, panjang)
 +                Item {
 +                    id: volumeItem
@@ -589,14 +582,63 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +            Layout.topMargin: Kirigami.Units.mediumSpacing
 +            opacity: brightnessPressedValue
 +
-+            // Normal grid (follows editOrderModel order for session reorder)
++            // Fallback if order model not ready yet
 +            Flow {
-+                id: normalFlow
-+                visible: !root.editMode
++                visible: !root.editMode && editOrderModel.count === 0
 +                Layout.fillWidth: true
 +                Layout.preferredHeight: visible ? rowCount * rowHeight : 0
 +                spacing: Kirigami.Units.smallSpacing / 2
+                 Repeater {
+-                    model: Math.ceil(quickSettingsCount / pageSize)
+-                    delegate: Flow {
+-                        id: flow
+-                        spacing: 0
++                    model: QS.PaginateModel {
++                        sourceModel: root.quickSettingsModel
++                        pageSize: Math.max(0, root.quickSettingsCount - 2)
++                        firstItem: 2
++                    }
++                    delegate: MobileShell.BaseItem {
++                        required property var modelData
++                        height: root.rowHeight
++                        width: root.columnWidth
++                        padding: 2
++                        contentItem: Item {
++                            implicitWidth: parent.width
++                            implicitHeight: parent.height
++                            ColumnLayout {
++                                anchors.fill: parent
++                                spacing: 4
++                                Rectangle {
++                                    Layout.alignment: Qt.AlignHCenter
++                                    Layout.preferredWidth: Math.min(parent.width - 8, parent.height - fbLabel.implicitHeight - 10)
++                                    Layout.preferredHeight: Layout.preferredWidth
++                                    radius: width / 2
++                                    color: modelData.enabled ? Qt.rgba(0.0, 0.48, 1.0, 0.90) : Qt.rgba(1,1,1,0.16)
++                                    border.width: 1
++                                    border.color: modelData.enabled ? Qt.rgba(0.0, 0.48, 1.0, 0.90) : Qt.rgba(1,1,1,0.15)
++                                    Kirigami.Icon { anchors.centerIn: parent; width: Kirigami.Units.iconSizes.smallMedium; height: width; source: modelData.icon; color: "#FFFFFF" }
++                                    MouseArea {
++                                        anchors.fill: parent
++                                        onClicked: { if (actionDrawer.restrictedPermissions) { actionDrawer.permissionsRequested(); return; } modelData.toggle(); }
++                                        onPressAndHold: { if (actionDrawer.restrictedPermissions) { actionDrawer.permissionsRequested(); return; } if (modelData.settingsCommand) { actionDrawer.close(); modelData.settingsCommand(); } else { modelData.toggle(); } }
++                                    }
++                                }
++                                Text { id: fbLabel; Layout.fillWidth: true; text: modelData.text; color: "#FFFFFF"; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; maximumLineCount: 1 }
++                            }
++                        }
++                    }
++                }
++            }
 +
++            // Normal grid (follows editOrderModel order for session reorder)
++            Flow {
++                id: normalFlow
++                visible: !root.editMode && editOrderModel.count > 0
++                Layout.fillWidth: true
++                Layout.preferredHeight: visible ? rowCount * rowHeight : 0
++                spacing: Kirigami.Units.smallSpacing / 2
+ 
 +                Repeater {
 +                    model: editOrderModel
 +                    delegate: Item {
@@ -708,7 +750,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                                      }
                                  }
                              }
-@@ -180,44 +518,116 @@
+@@ -180,44 +561,138 @@
                  }
              }
  
@@ -733,7 +775,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 -                asynchronous: true
 +                Text {
 +                    Layout.fillWidth: true
-+                    text: root.editSelected < 0 ? "Mode edit: tap tile lalu tap posisi tujuan" : "Pilih posisi tujuan untuk menukar tile"
++                    text: root.editSelected < 0 ? "Mode edit: tahan & geser tile untuk pindah posisi" : "Lepas untuk menaruh tile"
 +                    color: "#FFFFFF"
 +                    opacity: 0.8
 +                    font.pixelSize: 11
@@ -821,16 +863,38 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
  
 -                        opacity: index === currentIndex ? 0.95 : 0.45
 +                                MouseArea {
++                                    id: dragArea
 +                                    anchors.fill: parent
-+                                    onClicked: {
-+                                        if (root.editSelected < 0) {
-+                                            root.editSelected = editDelegate.index;
-+                                        } else if (root.editSelected === editDelegate.index) {
-+                                            root.editSelected = -1;
-+                                        } else {
-+                                            editOrderModel.move(root.editSelected, editDelegate.index, 1);
-+                                            root.editSelected = -1;
++                                    drag.target: editDelegate
++                                    drag.axis: Drag.XAndYAxis
++                                    onPressed: {
++                                        root.editSelected = editDelegate.index;
++                                        editDelegate.z = 100;
++                                    }
++                                    onPositionChanged: {
++                                        if (!drag.active) return;
++                                        var center = editDelegate.mapToItem(editFlow, editDelegate.width/2, editDelegate.height/2);
++                                        var col = Math.floor(center.x / root.columnWidth);
++                                        var row = Math.floor(center.y / root.rowHeight);
++                                        col = Math.max(0, Math.min(root.columnCount - 1, col));
++                                        row = Math.max(0, Math.min(root.rowCount - 1, row));
++                                        var target = Math.max(0, Math.min(editOrderModel.count - 1, row * root.columnCount + col));
++                                        if (target !== editDelegate.index) {
++                                            editOrderModel.move(editDelegate.index, target, 1);
++                                            root.editSelected = target;
 +                                        }
++                                    }
++                                    onReleased: {
++                                        editDelegate.x = 0;
++                                        editDelegate.y = 0;
++                                        editDelegate.z = 0;
++                                        root.editSelected = -1;
++                                    }
++                                    onCanceled: {
++                                        editDelegate.x = 0;
++                                        editDelegate.y = 0;
++                                        editDelegate.z = 0;
++                                        root.editSelected = -1;
 +                                    }
 +                                }
 +                            }
