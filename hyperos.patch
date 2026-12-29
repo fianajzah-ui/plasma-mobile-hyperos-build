@@ -41,8 +41,16 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml 
          startSwipe();
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml
 --- a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-29 17:51:55.755940819 +0700
-@@ -31,6 +31,29 @@
++++ b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-29 18:25:51.526450900 +0700
+@@ -5,6 +5,7 @@
+ import QtQuick.Controls 2.15
+ import QtQuick.Window 2.2
+ import QtQuick.Layouts
++import QtQuick.Effects
+ 
+ import org.kde.plasma.components 3.0 as PlasmaComponents
+ import org.kde.plasma.private.mobileshell as MobileShell
+@@ -31,6 +32,29 @@
  
      readonly property alias brightnessPressedValue: quickSettings.brightnessPressedValue
  
@@ -72,31 +80,50 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml
      function applyMinMax(val) {
          return Math.max(0, Math.min(1, val));
      }
-@@ -54,14 +77,17 @@
+@@ -54,15 +78,35 @@
          actionDrawer.offset += deltaY;
      }
  
 -    // Background color
-+    // Background color - full transparent glass
-+    Rectangle {
-+        anchors.fill: parent
-+        color: Qt.rgba(1, 1, 1, 0.06)
-+        border.width: 1
-+        border.color: Qt.rgba(1, 1, 1, 0.12)
-+        opacity: Math.max(0, Math.min(brightnessPressedValue, actionDrawer.offset / root.minimizedQuickSettingsOffset))
-+    }
-     Rectangle {
+-    Rectangle {
++    // Background color - frosted glass blur
++    Item {
++        id: blurBg
          anchors.fill: parent
 -        color: Qt.rgba(Kirigami.Theme.backgroundColor.r,
 -                       Kirigami.Theme.backgroundColor.g,
 -                       Kirigami.Theme.backgroundColor.b,
 -                       0.9)
 -        Behavior on color { ColorAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutQuad } }
-+        color: "transparent"
          opacity: Math.max(0, Math.min(brightnessPressedValue, actionDrawer.offset / root.minimizedQuickSettingsOffset))
++
++        Rectangle {
++            id: blurSource
++            anchors.fill: parent
++            color: Qt.rgba(1, 1, 1, 0.10)
++            radius: 0
++            visible: false
++            layer.enabled: true
++        }
++        MultiEffect {
++            anchors.fill: parent
++            source: blurSource
++            blurEnabled: true
++            blurMax: 48
++            blur: 0.8
++            saturation: 0.15
++            brightness: 0.05
++        }
++        Rectangle {
++            anchors.fill: parent
++            color: Qt.rgba(1, 1, 1, 0.04)
++            border.width: 1
++            border.color: Qt.rgba(1, 1, 1, 0.14)
++        }
      }
  
-@@ -101,7 +127,7 @@
+     // The base swipe area.
+@@ -101,7 +145,7 @@
              id: toolButtons
              height: visible ? spacer.height + toolLayout.height + toolLayout.anchors.topMargin + toolLayout.anchors.bottomMargin : 0
  
@@ -105,7 +132,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml
              opacity: Math.max(0, Math.min(root.brightnessPressedValue, actionDrawer.offsetResistance / root.minimizedQuickSettingsOffset))
  
              anchors {
-@@ -159,12 +185,15 @@
+@@ -159,12 +203,15 @@
      // separated from the main drawer ui swipe area to prevent scrolling conflicts
      NotificationDrawer {
          id: notificationDrawer
@@ -122,7 +149,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml
  
          anchors {
              top: parent.top
-@@ -207,6 +236,9 @@
+@@ -207,6 +254,9 @@
      // Layout that switches between landscape and portrait mode
      Loader {
          id: contentContainerLoader
@@ -132,7 +159,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml
  
          Layout.fillWidth: true
          Layout.fillHeight: true
-@@ -249,6 +281,44 @@
+@@ -249,6 +299,44 @@
          }
      }
  
