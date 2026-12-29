@@ -41,19 +41,62 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml 
          startSwipe();
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml
 --- a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-28 21:34:56.172509398 +0700
-@@ -31,6 +31,10 @@
++++ b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-29 17:28:25.737675995 +0700
+@@ -31,6 +31,29 @@
  
      readonly property alias brightnessPressedValue: quickSettings.brightnessPressedValue
  
 +    readonly property bool isPortrait: root.actionDrawer.mode == MobileShell.ActionDrawer.Portrait
-+    readonly property bool showNotifications: !isPortrait || actionDrawer.drawerMode === 0
-+    readonly property bool showQuickSettings: !isPortrait || actionDrawer.drawerMode === 1
++    property real pageProgress: actionDrawer.drawerMode === 1 ? 1 : 0
++    property bool pageDragging: false
++    property real pageDragStart: 0
++    Behavior on pageProgress { enabled: !root.pageDragging; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
++    readonly property bool showNotifications: !isPortrait || pageProgress < 0.99
++    readonly property bool showQuickSettings: !isPortrait || pageProgress > 0.01
++
++    Connections {
++        target: root.actionDrawer
++        function onDrawerModeChanged() {
++            if (!root.pageDragging) {
++                root.pageProgress = root.actionDrawer.drawerMode === 1 ? 1 : 0;
++            }
++        }
++    }
++
++    function syncDrawerModeFromProgress() {
++        actionDrawer.drawerMode = (pageProgress >= 0.5) ? 1 : 0;
++        // snap
++        pageProgress = actionDrawer.drawerMode === 1 ? 1 : 0;
++    }
 +
      function applyMinMax(val) {
          return Math.max(0, Math.min(1, val));
      }
-@@ -101,7 +105,7 @@
+@@ -54,14 +77,17 @@
+         actionDrawer.offset += deltaY;
+     }
+ 
+-    // Background color
++    // Background color - glass/translucent
++    Rectangle {
++        anchors.fill: parent
++        color: Qt.rgba(0.08, 0.08, 0.10, 0.28)
++        border.width: 1
++        border.color: Qt.rgba(1, 1, 1, 0.10)
++        opacity: Math.max(0, Math.min(brightnessPressedValue, actionDrawer.offset / root.minimizedQuickSettingsOffset))
++    }
+     Rectangle {
+         anchors.fill: parent
+-        color: Qt.rgba(Kirigami.Theme.backgroundColor.r,
+-                       Kirigami.Theme.backgroundColor.g,
+-                       Kirigami.Theme.backgroundColor.b,
+-                       0.9)
+-        Behavior on color { ColorAnimation { duration: Kirigami.Units.longDuration; easing.type: Easing.OutQuad } }
++        color: Qt.rgba(1, 1, 1, 0.04)
+         opacity: Math.max(0, Math.min(brightnessPressedValue, actionDrawer.offset / root.minimizedQuickSettingsOffset))
+     }
+ 
+@@ -101,7 +127,7 @@
              id: toolButtons
              height: visible ? spacer.height + toolLayout.height + toolLayout.anchors.topMargin + toolLayout.anchors.bottomMargin : 0
  
@@ -62,7 +105,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml
              opacity: Math.max(0, Math.min(root.brightnessPressedValue, actionDrawer.offsetResistance / root.minimizedQuickSettingsOffset))
  
              anchors {
-@@ -159,12 +163,13 @@
+@@ -159,12 +185,15 @@
      // separated from the main drawer ui swipe area to prevent scrolling conflicts
      NotificationDrawer {
          id: notificationDrawer
@@ -73,18 +116,67 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml
          mediaControlsWidget: root.mediaControlsWidget
          contentContainer: root
 -        opacity: Math.max(0, Math.min(root.brightnessPressedValue, actionDrawer.offsetResistance / root.minimizedQuickSettingsOffset))
-+        opacity: visible ? Math.max(0, Math.min(root.brightnessPressedValue, actionDrawer.offsetResistance / root.minimizedQuickSettingsOffset)) : 0
++        property real pageSlide: root.isPortrait ? root.pageProgress : 0
++        opacity: visible ? (1 - pageSlide) * Math.max(0, Math.min(root.brightnessPressedValue, actionDrawer.offsetResistance / root.minimizedQuickSettingsOffset)) : 0
++        transform: Translate { x: -root.width * 0.15 * notificationDrawer.pageSlide }
  
          anchors {
              top: parent.top
-@@ -207,6 +212,7 @@
+@@ -207,6 +236,9 @@
      // Layout that switches between landscape and portrait mode
      Loader {
          id: contentContainerLoader
 +        visible: root.showQuickSettings
++        opacity: root.isPortrait ? root.pageProgress : 1
++        transform: Translate { x: root.isPortrait ? (1 - root.pageProgress) * root.width * 0.15 : 0 }
  
          Layout.fillWidth: true
          Layout.fillHeight: true
+@@ -249,6 +281,44 @@
+         }
+     }
+ 
++    // Horizontal page switch (portrait): swipe left/right between notifications <-> quick settings
++    DragHandler {
++        id: pageSwitchHandler
++        enabled: root.isPortrait && root.actionDrawer.intendedToBeVisible && !root.actionDrawer.dragging
++        target: null
++        yAxis.enabled: false
++        xAxis.enabled: true
++        grabPermissions: PointerHandler.CanTakeOverFromAnything | PointerHandler.ApprovesTakeOverByAnything
++        property real startX: 0
++        property real startProgress: 0
++        property bool activeSwitch: false
++
++        onActiveChanged: {
++            if (active) {
++                startX = centroid.position.x;
++                startProgress = root.pageProgress;
++                activeSwitch = false;
++            } else if (activeSwitch) {
++                root.pageDragging = false;
++                root.syncDrawerModeFromProgress();
++            } else {
++                root.pageDragging = false;
++            }
++        }
++        onCentroidChanged: {
++            if (!active) return;
++            const dx = centroid.position.x - startX;
++            // engage only after clear horizontal intent
++            if (!activeSwitch) {
++                if (Math.abs(dx) < 18) return;
++                activeSwitch = true;
++                root.pageDragging = true;
++            }
++            const delta = -dx / Math.max(1, root.width);
++            root.pageProgress = Math.max(0, Math.min(1, startProgress + delta));
++        }
++    }
++
+     // Components shared between the two layouts.
+     // This allows us to avoid having to reload the components every time the screen size changes.
+ 
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml b/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml
 --- a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-04-07 14:57:57.000000000 +0700
 +++ b/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-28 21:35:19.827616724 +0700
@@ -113,7 +205,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.q
              Translate {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 17:03:11.955522688 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 17:23:34.857909840 +0700
 @@ -15,6 +15,9 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -549,8 +641,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
  }
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-29 07:29:11.075103487 +0700
-@@ -63,28 +63,24 @@
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-29 17:25:42.480290457 +0700
+@@ -63,28 +63,33 @@
      background: Item {
          opacity: brightnessPressedValue
  
@@ -563,12 +655,21 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.
 +            anchors.leftMargin: 0
 +            anchors.rightMargin: 0
              radius: 0
-+            color: Qt.rgba(0.078, 0.078, 0.098, 0.65) // dark translucent (backdrop blur feel)
++            // full transparent glass
++            color: Qt.rgba(0.10, 0.10, 0.12, 0.20)
 +            border.width: 0
  
              Kirigami.Theme.inherit: false
 -            Kirigami.Theme.colorSet: Kirigami.Theme.Window
 +            Kirigami.Theme.colorSet: Kirigami.Theme.Complementary
++        }
++        // subtle glass highlight
++        Rectangle {
++            anchors.fill: background
++            anchors.bottomMargin: shadow.height
++            color: "transparent"
++            border.width: 1
++            border.color: Qt.rgba(1, 1, 1, 0.10)
          }
  
          Rectangle {
@@ -1179,8 +1280,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCe
 +}
 diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml
 --- a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	1970-01-01 07:00:00.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	2026-12-29 07:29:54.438410596 +0700
-@@ -0,0 +1,210 @@
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	2026-12-29 17:29:07.793750019 +0700
+@@ -0,0 +1,253 @@
 +import QtQuick
 +import QtQuick.Layouts
 +import QtQuick.Effects
@@ -1202,8 +1303,16 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.q
 +    property bool pressed: dragArea.pressed
 +    property real waveAmplitude: pressed ? 7.0 : 2.5
 +    property real cornerRadius: 24
++    property real rippleY: height / 2
 +
 +    signal moved(real newValue)
++
++    ListModel { id: rippleModel }
++
++    function spawnRipple(yPos) {
++        rippleModel.append({ "ry": yPos })
++        if (rippleModel.count > 5) rippleModel.remove(0)
++    }
 +
 +    implicitWidth: 68
 +    implicitHeight: 168
@@ -1303,12 +1412,13 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.q
 +
 +                FrameAnimation {
 +                    id: waveAnim
-+                    // Gentle wave motion while visible
++                    // Gentle when idle, faster when dragging
 +                    running: root.visible
 +                    onTriggered: {
 +                        var dt = frameTime > 0 ? frameTime : 1/60;
-+                        waveCanvas.phase += dt * 2.4;      // front moves right
-+                        waveCanvas.phase2 -= dt * 1.7;     // back moves left
++                        var speed = root.pressed ? 2.6 : 1.0;
++                        waveCanvas.phase += dt * 2.4 * speed;      // front moves right
++                        waveCanvas.phase2 -= dt * 1.7 * speed;     // back moves left
 +                        if (waveCanvas.phase > Math.PI * 2) waveCanvas.phase -= Math.PI * 2;
 +                        if (waveCanvas.phase2 < -Math.PI * 2) waveCanvas.phase2 += Math.PI * 2;
 +                        waveCanvas.requestPaint();
@@ -1335,6 +1445,35 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.q
 +
 +                onWidthChanged: requestPaint()
 +                onHeightChanged: requestPaint()
++            }
++
++            // Water ripples (shown when dragging)
++            Repeater {
++                model: rippleModel
++                delegate: Item {
++                    id: rippleItem
++                    property real ry: model.ry
++                    width: parent.width
++                    height: parent.height
++                    Rectangle {
++                        id: ring
++                        property real size: 10
++                        width: size
++                        height: size
++                        radius: size / 2
++                        x: (rippleItem.width - width) / 2
++                        y: rippleItem.ry - height / 2
++                        color: "transparent"
++                        border.width: 2
++                        border.color: Qt.rgba(1, 1, 1, 0.35)
++                        opacity: 0.45
++                        ParallelAnimation {
++                            running: true
++                            NumberAnimation { target: ring; property: "size"; from: 10; to: rippleItem.width * 1.5; duration: 2000; easing.type: Easing.OutQuad }
++                            NumberAnimation { target: ring; property: "opacity"; from: 0.45; to: 0.0; duration: 2000; easing.type: Easing.OutQuad }
++                        }
++                    }
++                }
 +            }
 +        }
 +
@@ -1382,13 +1521,18 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.q
 +            var ratio = 1 - (mouseY / height);
 +            var clamped = Math.max(0, Math.min(1, ratio));
 +            root.value = root.minimumValue + clamped * (root.maximumValue - root.minimumValue);
++            root.rippleY = mouseY;
 +            root.moved(root.value);
 +        }
 +
-+        onPressed: (mouse) => updateValue(mouse.y)
++        onPressed: (mouse) => { updateValue(mouse.y); root.spawnRipple(mouse.y); }
 +        onPositionChanged: (mouse) => {
-+            if (pressed) updateValue(mouse.y);
++            if (pressed) {
++                updateValue(mouse.y);
++                if (Math.random() < 0.22) root.spawnRipple(mouse.y);
++            }
 +        }
++        onReleased: root.spawnRipple(root.rippleY)
 +    }
 +}
 diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml b/components/mobileshell/qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml
