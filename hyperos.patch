@@ -232,18 +232,20 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.q
              Translate {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 20:14:55.990150530 +0700
-@@ -15,6 +15,9 @@
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 20:19:46.952213415 +0700
+@@ -15,6 +15,11 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
  import org.kde.kirigami as Kirigami
 +import org.kde.plasma.private.volume
 +import org.kde.plasma.private.mobileshell.screenbrightnessplugin as ScreenBrightness
++import org.kde.plasma.private.mpris as Mpris
++import org.kde.kitemmodels
 +import "../quicksettings" as Hyper
  
  /**
   * Quick settings elements layout, change the height to clip.
-@@ -29,12 +32,12 @@
+@@ -29,12 +34,12 @@
  
      required property QS.QuickSettingsModel quickSettingsModel
  
@@ -258,7 +260,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
      readonly property real fullHeight: fullView.implicitHeight
  
      readonly property real intendedColumnWidth: Kirigami.Units.gridUnit * 7
-@@ -45,19 +48,49 @@
+@@ -45,10 +50,9 @@
  
      readonly property int columnCount: Math.floor(width/columnWidth)
      readonly property int rowCount: {
@@ -272,9 +274,35 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
      }
  
      readonly property int pageSize: rowCount * columnCount
-     readonly property int quickSettingsCount: quickSettingsModel.count
+@@ -56,8 +60,65 @@
  
      readonly property alias brightnessPressedValue: brightnessItem.brightnessPressedValue
+ 
++    // MPRIS media
++    property var mpris2Model: Mpris.Mpris2Model {}
++    readonly property var mprisPlayer: mpris2Model.currentPlayer
++    readonly property bool hasMedia: mprisPlayer && mprisPlayer.playbackStatus !== undefined && (mprisPlayer.identity || mprisPlayer.track || mprisPlayer.trackTitle || mprisPlayer.title)
++    readonly property string mediaTitle: {
++        if (!mprisPlayer) return "";
++        if (mprisPlayer.track && mprisPlayer.track.title) return mprisPlayer.track.title;
++        if (mprisPlayer.trackTitle) return mprisPlayer.trackTitle;
++        if (mprisPlayer.title) return mprisPlayer.title;
++        return mprisPlayer.identity || "";
++    }
++    readonly property string mediaArtist: {
++        if (!mprisPlayer) return "";
++        if (mprisPlayer.track && mprisPlayer.track.artist) return mprisPlayer.track.artist;
++        if (mprisPlayer.artist) return mprisPlayer.artist;
++        if (mprisPlayer.track && mprisPlayer.track.artists) return mprisPlayer.track.artists.join(", ");
++        return "";
++    }
++    readonly property string mediaArt: {
++        if (!mprisPlayer) return "";
++        if (mprisPlayer.track && mprisPlayer.track.artUrl) return mprisPlayer.track.artUrl;
++        if (mprisPlayer.artUrl) return mprisPlayer.artUrl;
++        return "";
++    }
++    readonly property bool mediaPlaying: mprisPlayer ? (mprisPlayer.playbackStatus === Mpris.PlaybackStatus.Playing) : false
 +    property bool editMode: false
 +    property bool customOrderActive: false
 +    property int editSelected: -1
@@ -306,14 +334,14 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +    Component.onCompleted: ensureEditOrderModel()
 +    onQuickSettingsCountChanged: if (!editMode && !customOrderActive) ensureEditOrderModel()
 +    onQuickSettingsModelChanged: if (!editMode && !customOrderActive) ensureEditOrderModel()
- 
++
      function resetSwipeView() {
 -        swipeView.currentIndex = 0;
 +        // no-op (paged swipe view removed; grid is flat/reorderable)
      }
  
      // return to the first page when the action drawer is closed
-@@ -122,56 +155,404 @@
+@@ -122,56 +183,455 @@
          anchors.top: minimizedView.bottom
          anchors.left: parent.left
          anchors.right: parent.right
@@ -342,7 +370,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                    color: "#FFFFFF"
 +                }
 +            }
-+
+ 
+-        // Quick settings view
 +            Item { Layout.fillWidth: true }
 +
 +            Rectangle {
@@ -370,8 +399,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                }
 +            }
 +        }
- 
--        // Quick settings view
++
 +        // Blok Utama (atas)
          ColumnLayout {
 +            id: topBlock
@@ -449,38 +477,89 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                            Layout.fillWidth: true
 +                            Layout.fillHeight: true
 +                            radius: 14
-+                            gradient: Gradient {
-+                                GradientStop { position: 0.0; color: Qt.rgba(0.45, 0.35, 0.55, 0.55) }
-+                                GradientStop { position: 1.0; color: Qt.rgba(0.18, 0.18, 0.24, 0.55) }
-+                            }
++                            color: Qt.rgba(0.18, 0.18, 0.24, 0.55)
 +                            border.width: 1
 +                            border.color: Qt.rgba(1,1,1,0.06)
++                            clip: true
++
++                            Image {
++                                id: artImage
++                                anchors.fill: parent
++                                source: root.mediaArt
++                                fillMode: Image.PreserveAspectCrop
++                                visible: status === Image.Ready && root.mediaArt !== ""
++                                asynchronous: true
++                            }
 +
 +                            Kirigami.Icon {
 +                                anchors.centerIn: parent
 +                                width: Kirigami.Units.iconSizes.medium
 +                                height: width
-+                                source: "media-optical-audio"
++                                source: root.mediaPlaying ? "media-playback-start" : "media-optical-audio"
 +                                color: Qt.rgba(1,1,1,0.45)
++                                visible: !artImage.visible
 +                            }
++                        }
+ 
++                        PlasmaComponents.Label {
++                            Layout.fillWidth: true
++                            text: root.mediaTitle && root.mediaTitle.length > 0 ? root.mediaTitle : i18n("No media playing")
++                            color: "#FFFFFF"
++                            font.weight: Font.DemiBold
++                            font.pixelSize: 11
++                            elide: Text.ElideRight
++                            horizontalAlignment: Text.AlignHCenter
++                            maximumLineCount: 1
 +                        }
 +
 +                        PlasmaComponents.Label {
 +                            Layout.fillWidth: true
-+                            text: i18n("No media playing")
-+                            color: "#FFFFFF"
-+                            font.weight: Font.DemiBold
++                            visible: root.mediaArtist.length > 0
++                            text: root.mediaArtist
++                            color: Qt.rgba(1,1,1,0.7)
++                            font.pixelSize: 9
 +                            elide: Text.ElideRight
 +                            horizontalAlignment: Text.AlignHCenter
++                            maximumLineCount: 1
 +                        }
 +
 +                        RowLayout {
 +                            Layout.alignment: Qt.AlignHCenter
 +                            spacing: Kirigami.Units.largeSpacing
 +
-+                            Kirigami.Icon { source: "media-skip-backward"; width: Kirigami.Units.iconSizes.smallMedium; height: width; color: Qt.rgba(1,1,1,0.85) }
-+                            Kirigami.Icon { source: "media-playback-start"; width: Kirigami.Units.iconSizes.smallMedium; height: width; color: Qt.rgba(1,1,1,0.85) }
-+                            Kirigami.Icon { source: "media-skip-forward"; width: Kirigami.Units.iconSizes.smallMedium; height: width; color: Qt.rgba(1,1,1,0.85) }
++                            Kirigami.Icon {
++                                source: "media-skip-backward"
++                                width: Kirigami.Units.iconSizes.smallMedium
++                                height: width
++                                color: root.mprisPlayer && root.mprisPlayer.canGoPrevious ? "#FFFFFF" : Qt.rgba(1,1,1,0.35)
++                                MouseArea {
++                                    anchors.fill: parent
++                                    enabled: !!(root.mprisPlayer && root.mprisPlayer.canGoPrevious)
++                                    onClicked: { if (root.mprisPlayer) root.mprisPlayer.Previous(); }
++                                }
++                            }
++                            Kirigami.Icon {
++                                source: root.mediaPlaying ? "media-playback-pause" : "media-playback-start"
++                                width: Kirigami.Units.iconSizes.smallMedium
++                                height: width
++                                color: root.mprisPlayer ? "#FFFFFF" : Qt.rgba(1,1,1,0.35)
++                                MouseArea {
++                                    anchors.fill: parent
++                                    enabled: !!root.mprisPlayer
++                                    onClicked: { if (root.mprisPlayer) root.mprisPlayer.PlayPause(); }
++                                }
++                            }
++                            Kirigami.Icon {
++                                source: "media-skip-forward"
++                                width: Kirigami.Units.iconSizes.smallMedium
++                                height: width
++                                color: root.mprisPlayer && root.mprisPlayer.canGoNext ? "#FFFFFF" : Qt.rgba(1,1,1,0.35)
++                                MouseArea {
++                                    anchors.fill: parent
++                                    enabled: !!(root.mprisPlayer && root.mprisPlayer.canGoNext)
++                                    onClicked: { if (root.mprisPlayer) root.mprisPlayer.Next(); }
++                                }
++                            }
 +                        }
 +                    }
 +                }
@@ -539,7 +618,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                        onTriggered: brightnessSlider.value = Qt.binding(() => screenBrightness.brightness)
 +                    }
 +                }
- 
++
 +                // Volume capsule (lebih lebar, panjang)
 +                Item {
 +                    id: volumeItem
@@ -750,7 +829,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                                      }
                                  }
                              }
-@@ -180,44 +561,138 @@
+@@ -180,44 +640,138 @@
                  }
              }
  
