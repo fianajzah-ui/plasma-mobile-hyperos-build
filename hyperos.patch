@@ -232,7 +232,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.q
              Translate {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-30 04:21:43.609499851 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-30 04:40:56.781832748 +0700
 @@ -15,6 +15,11 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -341,7 +341,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
      }
  
      // return to the first page when the action drawer is closed
-@@ -122,56 +183,455 @@
+@@ -122,56 +183,497 @@
          anchors.top: minimizedView.bottom
          anchors.left: parent.left
          anchors.right: parent.right
@@ -500,7 +500,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                                visible: !artImage.visible
 +                            }
 +                        }
- 
++
 +                        PlasmaComponents.Label {
 +                            Layout.fillWidth: true
 +                            text: root.mediaTitle && root.mediaTitle.length > 0 ? root.mediaTitle : i18n("No media playing")
@@ -522,7 +522,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                            horizontalAlignment: Text.AlignHCenter
 +                            maximumLineCount: 1
 +                        }
-+
+ 
 +                        RowLayout {
 +                            Layout.alignment: Qt.AlignHCenter
 +                            spacing: Kirigami.Units.largeSpacing
@@ -690,7 +690,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                                spacing: 2
 +                                Rectangle {
 +                                    Layout.alignment: Qt.AlignHCenter
-+                                    Layout.preferredWidth: Math.min(parent.width - 10, parent.height - fbLabel.implicitHeight - 6, 52)
++                                    Layout.preferredWidth: Math.min(parent.width - 12, parent.height - fbLabel.implicitHeight - 4, 40)
 +                                    Layout.preferredHeight: Layout.preferredWidth
 +                                    radius: width / 2
 +                                    color: modelData.enabled ? Qt.rgba(0.0, 0.48, 1.0, 0.90) : Qt.rgba(1,1,1,0.16)
@@ -703,7 +703,30 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                                        onPressAndHold: { if (actionDrawer.restrictedPermissions) { actionDrawer.permissionsRequested(); return; } if (modelData.settingsCommand) { actionDrawer.close(); modelData.settingsCommand(); } else { modelData.toggle(); } }
 +                                    }
 +                                }
-+                                Text { id: fbLabel; Layout.fillWidth: true; text: modelData.text; color: "#FFFFFF"; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; maximumLineCount: 1 }
++                                Item {
++                                    id: fbLabelBox
++                                    Layout.fillWidth: true
++                                    Layout.preferredHeight: fbLabel.implicitHeight
++                                    clip: true
++                                    Text {
++                                        id: fbLabel
++                                        text: modelData.text
++                                        color: "#FFFFFF"
++                                        font.pixelSize: 9
++                                        maximumLineCount: 1
++                                        property bool overflow: implicitWidth > fbLabelBox.width
++                                        property real scrollX: 0
++                                        x: overflow ? scrollX : Math.max(0, (fbLabelBox.width - implicitWidth) / 2)
++                                        SequentialAnimation on scrollX {
++                                            running: fbLabel.overflow && fbLabelBox.width > 0
++                                            loops: Animation.Infinite
++                                            PauseAnimation { duration: 1200 }
++                                            NumberAnimation { from: 0; to: -(fbLabel.implicitWidth - fbLabelBox.width + 6); duration: Math.max(1200, (fbLabel.implicitWidth - fbLabelBox.width) * 50); easing.type: Easing.Linear }
++                                            PauseAnimation { duration: 800 }
++                                            NumberAnimation { to: 0; duration: 250 }
++                                        }
++                                    }
++                                }
 +                            }
 +                        }
 +                    }
@@ -774,7 +797,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                                    Rectangle {
 +                                        id: iconBox
 +                                        Layout.alignment: Qt.AlignHCenter
-+                                        Layout.preferredWidth: Math.min(gridDelegate.width - 10, gridDelegate.height - labelText.implicitHeight - 6, 52)
++                                        Layout.preferredWidth: Math.min(gridDelegate.width - 12, gridDelegate.height - labelText.implicitHeight - 4, 40)
 +                                        Layout.preferredHeight: Layout.preferredWidth
 +                                        radius: width / 2
 +                                        color: (normalDelegate.qsItem && normalDelegate.qsItem.enabled) ? Qt.rgba(0.0, 0.48, 1.0, 0.90) : Qt.rgba(1,1,1,0.16)
@@ -817,19 +840,38 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
  
 -                                    onCloseRequested: {
 -                                        actionDrawer.close();
-+                                    Text {
-+                                        id: labelText
++                                    Item {
++                                        id: labelBox
 +                                        Layout.fillWidth: true
-+                                        text: normalDelegate.qsItem ? normalDelegate.qsItem.text : ""
-+                                        color: "#FFFFFF"
-+                                        font.pixelSize: 10
-+                                        horizontalAlignment: Text.AlignHCenter
-+                                        elide: Text.ElideRight
-+                                        maximumLineCount: 1
++                                        Layout.preferredHeight: labelText.implicitHeight
++                                        clip: true
++                                        Text {
++                                            id: labelText
++                                            text: normalDelegate.qsItem ? normalDelegate.qsItem.text : ""
++                                            color: "#FFFFFF"
++                                            font.pixelSize: 9
++                                            maximumLineCount: 1
++                                            property bool overflow: implicitWidth > labelBox.width
++                                            property real scrollX: 0
++                                            x: overflow ? scrollX : Math.max(0, (labelBox.width - implicitWidth) / 2)
++                                            SequentialAnimation on scrollX {
++                                                running: labelText.overflow && labelBox.width > 0
++                                                loops: Animation.Infinite
++                                                PauseAnimation { duration: 1200 }
++                                                NumberAnimation {
++                                                    from: 0
++                                                    to: -(labelText.implicitWidth - labelBox.width + 6)
++                                                    duration: Math.max(1200, (labelText.implicitWidth - labelBox.width) * 50)
++                                                    easing.type: Easing.Linear
++                                                }
++                                                PauseAnimation { duration: 800 }
++                                                NumberAnimation { to: 0; duration: 250 }
++                                            }
++                                        }
                                      }
                                  }
                              }
-@@ -180,44 +640,138 @@
+@@ -180,44 +682,152 @@
                  }
              }
  
@@ -910,7 +952,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +
 +                                    Rectangle {
 +                                        Layout.alignment: Qt.AlignHCenter
-+                                        Layout.preferredWidth: Math.min(editDelegate.width - 10, editDelegate.height - editLabel.implicitHeight - 6, 52)
++                                        Layout.preferredWidth: Math.min(editDelegate.width - 12, editDelegate.height - editLabel.implicitHeight - 4, 40)
 +                                        Layout.preferredHeight: Layout.preferredWidth
 +                                        radius: width / 2
 +                                        color: (editDelegate.qsItem && editDelegate.qsItem.enabled) ? Qt.rgba(0.0, 0.48, 1.0, 0.90) : Qt.rgba(1,1,1,0.16)
@@ -928,15 +970,29 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
  
 -                        radius: parent.width / 2
 -                        color: Kirigami.Theme.disabledTextColor
-+                                    Text {
-+                                        id: editLabel
++                                    Item {
++                                        id: editLabelBox
 +                                        Layout.fillWidth: true
-+                                        text: editDelegate.qsItem ? editDelegate.qsItem.text : ""
-+                                        color: "#FFFFFF"
-+                                        font.pixelSize: 10
-+                                        horizontalAlignment: Text.AlignHCenter
-+                                        elide: Text.ElideRight
-+                                        maximumLineCount: 1
++                                        Layout.preferredHeight: editLabel.implicitHeight
++                                        clip: true
++                                        Text {
++                                            id: editLabel
++                                            text: editDelegate.qsItem ? editDelegate.qsItem.text : ""
++                                            color: "#FFFFFF"
++                                            font.pixelSize: 9
++                                            maximumLineCount: 1
++                                            property bool overflow: implicitWidth > editLabelBox.width
++                                            property real scrollX: 0
++                                            x: overflow ? scrollX : Math.max(0, (editLabelBox.width - implicitWidth) / 2)
++                                            SequentialAnimation on scrollX {
++                                                running: editLabel.overflow && editLabelBox.width > 0
++                                                loops: Animation.Infinite
++                                                PauseAnimation { duration: 1200 }
++                                                NumberAnimation { from: 0; to: -(editLabel.implicitWidth - editLabelBox.width + 6); duration: Math.max(1200, (editLabel.implicitWidth - editLabelBox.width) * 50); easing.type: Easing.Linear }
++                                                PauseAnimation { duration: 800 }
++                                                NumberAnimation { to: 0; duration: 250 }
++                                            }
++                                        }
 +                                    }
 +                                }
  
