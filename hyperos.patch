@@ -113,7 +113,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.q
              Translate {
 diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 07:39:46.296280998 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-29 16:51:20.903561044 +0700
 @@ -15,6 +15,9 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -153,7 +153,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
      }
  
      readonly property int pageSize: rowCount * columnCount
-@@ -122,28 +124,271 @@
+@@ -122,28 +124,275 @@
          anchors.top: minimizedView.bottom
          anchors.left: parent.left
          anchors.right: parent.right
@@ -257,9 +257,13 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
 +                Layout.preferredHeight: Kirigami.Units.gridUnit * 10
 +                spacing: Kirigami.Units.smallSpacing
 +
-+                // Music player card (kotak persegi)
++                // Music player card (hidden: music belongs in notification drawer)
 +                Rectangle {
 +                    id: musicCard
++                    visible: false
++                    Layout.preferredWidth: 0
++                    Layout.preferredHeight: 0
++                    Layout.maximumWidth: 0
 +                    Layout.preferredHeight: Kirigami.Units.gridUnit * 10
 +                    Layout.preferredWidth: Kirigami.Units.gridUnit * 10
 +                    Layout.maximumWidth: height
@@ -431,7 +435,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
  
                          required property int index
  
-@@ -151,27 +396,76 @@
+@@ -151,27 +400,76 @@
                              model: QS.PaginateModel {
                                  sourceModel: quickSettingsModel
                                  pageSize: root.pageSize
@@ -522,7 +526,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                                      }
                                  }
                              }
-@@ -188,7 +482,6 @@
+@@ -188,7 +486,6 @@
                  Layout.leftMargin: Kirigami.Units.smallSpacing
                  Layout.rightMargin: Kirigami.Units.smallSpacing
  
@@ -530,7 +534,7 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
                  Layout.maximumHeight: active ? item.implicitHeight : 0
  
                  active: swipeView.count > 1 ? true: false
-@@ -210,15 +503,6 @@
+@@ -210,15 +507,6 @@
                  }
              }
          }
