@@ -2254,14 +2254,16 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleIte
      PUBLIC
 diff -ruN a/containments/homescreens/folio/qml/FolioHomeScreen.qml b/containments/homescreens/folio/qml/FolioHomeScreen.qml
 --- a/containments/homescreens/folio/qml/FolioHomeScreen.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/containments/homescreens/folio/qml/FolioHomeScreen.qml	2026-12-30 07:57:28.342957411 +0700
-@@ -316,6 +316,9 @@
++++ b/containments/homescreens/folio/qml/FolioHomeScreen.qml	2026-12-30 11:12:24.235364689 +0700
+@@ -315,7 +315,10 @@
+ 
                  Rectangle {
                      id: favouritesBarScrim
-                     color: Qt.rgba(255, 255, 255, 0.2)
-+                    radius: 28
+-                    color: Qt.rgba(255, 255, 255, 0.2)
++                    color: Qt.rgba(255, 255, 255, 0.12)
++                    radius: 34
 +                    border.width: 1
-+                    border.color: Qt.rgba(255, 255, 255, 0.12)
++                    border.color: Qt.rgba(255, 255, 255, 0.18)
  
                      Component.onCompleted: maskManager.assignToMask(this)
  
@@ -2275,10 +2277,19 @@ diff -ruN a/containments/homescreens/folio/qml/FolioHomeScreen.qml b/containment
 -                    anchors.leftMargin: folio.HomeScreenState.favouritesBarLocation === Folio.HomeScreenState.Right ? 0 : -Kirigami.Units.gridUnit * 5
 -                    anchors.rightMargin: folio.HomeScreenState.favouritesBarLocation === Folio.HomeScreenState.Left ? 0 : -Kirigami.Units.gridUnit * 5
 +                    // rounded container look (bottom dock)
-+                    anchors.topMargin: folio.HomeScreenState.favouritesBarLocation === Folio.HomeScreenState.Bottom ? -8 : -Kirigami.Units.gridUnit * 5
-+                    anchors.bottomMargin: folio.HomeScreenState.favouritesBarLocation === Folio.HomeScreenState.Bottom ? 8 : -Kirigami.Units.gridUnit * 5
-+                    anchors.leftMargin: folio.HomeScreenState.favouritesBarLocation === Folio.HomeScreenState.Bottom ? 12 : (folio.HomeScreenState.favouritesBarLocation === Folio.HomeScreenState.Right ? 0 : -Kirigami.Units.gridUnit * 5)
-+                    anchors.rightMargin: folio.HomeScreenState.favouritesBarLocation === Folio.HomeScreenState.Bottom ? 12 : (folio.HomeScreenState.favouritesBarLocation === Folio.HomeScreenState.Left ? 0 : -Kirigami.Units.gridUnit * 5)
++                    anchors.topMargin: folio.HomeScreenState.favouritesBarLocation === Folio.HomeScreenState.Bottom ? -12 : -Kirigami.Units.gridUnit * 5
++                    anchors.bottomMargin: folio.HomeScreenState.favouritesBarLocation === Folio.HomeScreenState.Bottom ? 12 : -Kirigami.Units.gridUnit * 5
++                    anchors.leftMargin: folio.HomeScreenState.favouritesBarLocation === Folio.HomeScreenState.Bottom ? 24 : (folio.HomeScreenState.favouritesBarLocation === Folio.HomeScreenState.Right ? 0 : -Kirigami.Units.gridUnit * 5)
++                    anchors.rightMargin: folio.HomeScreenState.favouritesBarLocation === Folio.HomeScreenState.Bottom ? 24 : (folio.HomeScreenState.favouritesBarLocation === Folio.HomeScreenState.Left ? 0 : -Kirigami.Units.gridUnit * 5)
                  }
  
                  FavouritesBar {
+@@ -346,7 +349,7 @@
+                     visible: opacity > 0
+ 
+                     // one is ignored as anchors are set
+-                    height: Kirigami.Units.gridUnit * 6
++                    height: Kirigami.Units.gridUnit * 5.5
+                     width: Kirigami.Units.gridUnit * 6
+ 
+                     anchors.topMargin: root.topMargin
