@@ -15,9 +15,83 @@
          }
  
          startSwipe();
+--- a/components/mobileshell/qml/actiondrawer/private/BrightnessItem.qml	2026-04-07 14:57:57.000000000 +0700
++++ components/mobileshell/qml/actiondrawer/private/BrightnessItem.qml	2026-12-31 16:57:49.723927640 +0700
+@@ -32,18 +32,16 @@
+         id: screenBrightness
+     }
+ 
+-    MobileShell.PanelBackground {
++    Rectangle {
+         anchors.fill: parent
+         anchors.leftMargin: -Kirigami.Units.smallSpacing
+         anchors.rightMargin: -Kirigami.Units.smallSpacing
+         anchors.topMargin: -Kirigami.Units.smallSpacing * 2
+         anchors.bottomMargin: -Kirigami.Units.smallSpacing * 2
+-
+-        panelType: MobileShell.PanelBackground.PanelType.Base
+-        flatten:  root.brightnessPressedValue
+-
+-        Kirigami.Theme.inherit: false
+-        Kirigami.Theme.colorSet: Kirigami.Theme.Window
++        radius: 22
++        color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.08)
++        border.width: 1
++        border.color: Qt.rgba(1,1,1,0.10)
+     }
+ 
+     RowLayout {
+@@ -59,17 +57,38 @@
+             Layout.leftMargin: Kirigami.Units.smallSpacing
+             Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+             Layout.preferredHeight: width
+-            source: "low-brightness"
++            source: "brightness-high"
+         }
+ 
+         PC3.Slider {
+             id: brightnessSlider
+             Layout.fillWidth: true
++            Layout.preferredHeight: 34
+             from: 1
+             to: screenBrightness.maxBrightness
+             value: screenBrightness.brightness
+             onMoved: screenBrightness.brightness = value;
+ 
++            background: Rectangle {
++                x: brightnessSlider.leftPadding
++                y: brightnessSlider.topPadding + brightnessSlider.availableHeight / 2 - height / 2
++                implicitWidth: 200
++                implicitHeight: 28
++                width: brightnessSlider.availableWidth
++                height: 28
++                radius: 14
++                color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.14)
++
++                Rectangle {
++                    width: Math.max(height, brightnessSlider.visualPosition * parent.width)
++                    height: parent.height
++                    radius: 14
++                    color: Qt.rgba(1, 1, 1, 0.88)
++                }
++            }
++
++            handle: Item { implicitWidth: 1; implicitHeight: 1 }
++
+             onPressedChanged: {
+                 if (pressed) {
+                     brightnessPressedTimer.restart();
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 15:21:49.259615889 +0700
-@@ -214,9 +214,10 @@
++++ components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 16:58:27.745579994 +0700
+@@ -15,6 +15,7 @@
+ import org.kde.plasma.components 3.0 as PlasmaComponents
+ import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
+ import org.kde.kirigami as Kirigami
++import org.kde.plasma.private.volume
+ 
+ /**
+  * Quick settings elements layout, change the height to clip.
+@@ -214,11 +215,94 @@
          // Brightness slider
          BrightnessItem {
              id: brightnessItem
@@ -30,7 +104,91 @@
 +            Layout.topMargin: Kirigami.Units.smallSpacing
              Layout.fillWidth: true
          }
++
++        // Volume slider (capsule)
++        Item {
++            id: volumeItem
++            Layout.fillWidth: true
++            Layout.leftMargin: 0
++            Layout.rightMargin: 0
++            Layout.bottomMargin: Kirigami.Units.smallSpacing
++            implicitHeight: volumeRow.implicitHeight
++            visible: PreferredDevice.sink !== null
++
++            Rectangle {
++                anchors.fill: parent
++                anchors.leftMargin: -Kirigami.Units.smallSpacing
++                anchors.rightMargin: -Kirigami.Units.smallSpacing
++                anchors.topMargin: -Kirigami.Units.smallSpacing
++                anchors.bottomMargin: -Kirigami.Units.smallSpacing
++                radius: 22
++                color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.08)
++                border.width: 1
++                border.color: Qt.rgba(1,1,1,0.10)
++            }
++
++            RowLayout {
++                id: volumeRow
++                spacing: Kirigami.Units.smallSpacing * 2
++                anchors.left: parent.left
++                anchors.right: parent.right
++                anchors.top: parent.top
++
++                Kirigami.Icon {
++                    Layout.alignment: Qt.AlignVCenter
++                    Layout.leftMargin: Kirigami.Units.smallSpacing
++                    Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
++                    Layout.preferredHeight: width
++                    source: (PreferredDevice.sink && PreferredDevice.sink.muted) ? "audio-volume-muted" : "audio-volume-high"
++                }
++
++                PC3.Slider {
++                    id: volumeSlider
++                    Layout.fillWidth: true
++                    Layout.preferredHeight: 34
++                    from: PulseAudio.MinimalVolume
++                    to: PulseAudio.NormalVolume
++                    value: PreferredDevice.sink ? PreferredDevice.sink.volume : 0
++                    enabled: PreferredDevice.sink !== null
++                    onMoved: {
++                        if (!PreferredDevice.sink) return;
++                        PreferredDevice.sink.volume = value;
++                        if (value <= 0 && !PreferredDevice.sink.muted) PreferredDevice.sink.muted = true;
++                        else if (value > 0 && PreferredDevice.sink.muted) PreferredDevice.sink.muted = false;
++                    }
++
++                    background: Rectangle {
++                        x: volumeSlider.leftPadding
++                        y: volumeSlider.topPadding + volumeSlider.availableHeight / 2 - height / 2
++                        implicitWidth: 200
++                        implicitHeight: 28
++                        width: volumeSlider.availableWidth
++                        height: 28
++                        radius: 14
++                        color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.14)
++
++                        Rectangle {
++                            width: Math.max(height, volumeSlider.visualPosition * parent.width)
++                            height: parent.height
++                            radius: 14
++                            color: Qt.rgba(1, 1, 1, 0.88)
++                        }
++                    }
++
++                    handle: Item { implicitWidth: 1; implicitHeight: 1 }
++                }
++            }
++
++            Connections {
++                target: PreferredDevice.sink
++                function onVolumeChanged() {
++                    if (PreferredDevice.sink && !volumeSlider.pressed) volumeSlider.value = PreferredDevice.sink.volume;
++                }
++            }
++        }
      }
+ 
+ }
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-04-07 14:57:57.000000000 +0700
 +++ components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-12-31 15:22:16.651894725 +0700
 @@ -37,12 +37,12 @@
