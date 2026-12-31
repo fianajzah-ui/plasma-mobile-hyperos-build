@@ -50,6 +50,23 @@ jobs:
           dch --release --distribution resolute "Local HyperOS patch build."
           head -n 20 debian/changelog
 
+      - name: Add flashlight helper and udev rule
+        shell: bash
+        run: |
+          set -euxo pipefail
+          cd /work/src/plasma-mobile-6.6.4
+          install -Dm755 "$GITHUB_WORKSPACE/files/ut-flashlight-ctl" debian/ut-flashlight-ctl
+          install -Dm644 "$GITHUB_WORKSPACE/files/99-ut-flashlight.rules" debian/99-ut-flashlight.rules
+          # ensure installed into plasma-mobile package
+          if [ -f debian/plasma-mobile.install ]; then
+            echo 'debian/ut-flashlight-ctl usr/bin' >> debian/plasma-mobile.install
+            echo 'debian/99-ut-flashlight.rules lib/udev/rules.d' >> debian/plasma-mobile.install
+          else
+            echo 'debian/ut-flashlight-ctl usr/bin' > debian/plasma-mobile.install
+            echo 'debian/99-ut-flashlight.rules lib/udev/rules.d' >> debian/plasma-mobile.install
+          fi
+          tail -n 20 debian/plasma-mobile.install
+
       - name: Build
         shell: bash
         run: |

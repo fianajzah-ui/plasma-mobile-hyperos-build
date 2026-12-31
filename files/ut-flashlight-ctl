@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# UT flashlight helper for Ubuntu Touch 26.04 / Plasma Mobile
+# Usage:
+#   ut-flashlight-ctl get
+#   ut-flashlight-ctl set <percent 0-100>
+#   ut-flashlight-ctl on [percent]
+#   ut-flashlight-ctl off
+
+find_torch() {
+  local cand
+  for cand in /sys/class/leds/*torch* /sys/class/leds/*flash* /sys/class/leds/*flashlight*; do
+    if [ -e "$cand/brightness" ]; then
+      echo "$cand"
+      return 0
+    fi
+  done
+  # fallback: any led that looks like flashlight
+  for cand in /sys/class/leds/*; do
+    if [ -e "$cand/brightness" ] && basename "$cand" | grep -qiE 'torch|flash'; then
+      echo "$cand"
+      return 0
+    fi
+  done
+  return 1
+}
+
+TORCH="$(find_torch || true)"
+if [ -z "${TORCH}" ]; then
+  echo "no flashlight device found" >&2
+  exit 1
+fi
+
+MAX=255
+if [ -r "$TORCH/max_brightness" ]; then
+  MAX=$(cat "$TORCH/max_brightness")
+fi
+[ "$MAX" -gt 0 ] 2>/dev/null || MAX=255
+
+cur() {
+  cat "$TORCH/brightness" 2>/dev/null || echo 0
+}
+
+set_percent() {
+  local p="$1"
+  if [ "$p" -lt 0 ]; then p=0; fi
+  if [ "$p" -gt 100 ]; then p=100; fi
+  local val=0
+  if [ "$p" -gt 0 ]; then
+    val=$(( (p * MAX + 99) / 100 ))
+    if [ "$val" -lt 1 ]; then val=1; fi
+  fi
+  echo "$val" > "$TORCH/brightness"
+  echo "$val"
+}
+
+case "${1:-get}" in
+  get)
+    cur
+    ;;
+  max)
+    echo "$MAX"
+    ;;
+  off)
+    set_percent 0 >/dev/null
+    ;;
+  on)
+    set_percent "${2:-100}" >/dev/null
+    ;;
+  set)
+    set_percent "${2:-100}" >/dev/null
+    ;;
+  *)
+    echo "usage: $0 {get|max|on [percent]|off|set <percent>}" >&2
+    exit 2
+    ;;
+esac

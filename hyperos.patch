@@ -1178,8 +1178,26 @@
  
          Rectangle {
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 18:34:35.274148165 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 18:35:04.202009680 +0700
-@@ -33,22 +33,22 @@
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 18:57:04.572227263 +0700
+@@ -7,6 +7,7 @@
+ 
+ import QtQuick 2.15
+ import QtQuick.Layouts 1.1
++import QtQuick.Controls 2.15 as QQC2
+ 
+ import org.kde.kirigami as Kirigami
+ 
+@@ -20,6 +21,9 @@
+ 
+     padding: Kirigami.Units.smallSpacing * 2
+     iconItem: icon
++    readonly property bool isFlashlight: ((root.icon || "").toLowerCase().indexOf("flashlight") !== -1)
++                                        || ((root.text || "").toLowerCase().indexOf("flash") !== -1)
++                                        || ((root.text || "").toLowerCase().indexOf("senter") !== -1)
+ 
+     // scale animation on press
+     zoomScale: (ShellSettings.Settings.animationsEnabled && mouseArea.pressed) ? 0.9 : 1
+@@ -33,24 +37,32 @@
              anchors.right: parent.right
              height: parent.height
  
@@ -1194,12 +1212,19 @@
          Rectangle {
              anchors.fill: parent
 -            radius: Kirigami.Units.cornerRadius
-+            radius: 22
++            radius: root.isFlashlight ? Math.min(width, height) / 2 : 22
              border.pixelAligned: false
              border.width: 1
 -            border.color: root.enabled ? root.enabledButtonBorderColor : root.disabledButtonBorderColor
-+            border.color: root.enabled ? "transparent" : Qt.rgba(0,0,0,0.06)
++            border.color: {
++                if (root.isFlashlight && !root.enabled) return Qt.rgba(1, 1, 1, 0.18)
++                return root.enabled ? "transparent" : Qt.rgba(0,0,0,0.06)
++            }
              color: {
++                if (root.isFlashlight) {
++                    if (root.enabled) return mouseArea.pressed ? "#E5E5EA" : "#F2F2F7"
++                    return mouseArea.pressed ? Qt.rgba(0.16,0.16,0.18,0.75) : Qt.rgba(0.098,0.098,0.118,0.65)
++                }
                  if (root.enabled) {
 -                    return mouseArea.pressed ? root.enabledButtonPressedColor : root.enabledButtonColor
 +                    return mouseArea.pressed ? Qt.darker("#007AFF", 1.1) : "#007AFF"
@@ -1208,8 +1233,11 @@
 +                    return mouseArea.pressed ? "#D1D1D6" : "#E5E5EA"
                  }
              }
++            Behavior on color { ColorAnimation { duration: 180 } }
          }
-@@ -71,12 +71,25 @@
+     }
+ 
+@@ -71,12 +83,30 @@
          cursorShape: Qt.PointingHandCursor
  
          Kirigami.Icon {
@@ -1225,19 +1253,26 @@
 +
 +        Kirigami.Icon {
              id: icon
-             anchors.top: parent.top
-             anchors.left: parent.left
+-            anchors.top: parent.top
+-            anchors.left: parent.left
 -            implicitWidth: Kirigami.Units.iconSizes.small
 -            implicitHeight: width
-+            implicitWidth: 28
-+            implicitHeight: 28
++            anchors.top: root.isFlashlight ? undefined : parent.top
++            anchors.left: root.isFlashlight ? undefined : parent.left
++            anchors.horizontalCenter: root.isFlashlight ? parent.horizontalCenter : undefined
++            anchors.verticalCenter: root.isFlashlight ? parent.verticalCenter : undefined
++            implicitWidth: root.isFlashlight ? 30 : 28
++            implicitHeight: root.isFlashlight ? 30 : 28
              source: root.icon
-+            color: root.enabled ? "#FFFFFF" : "#1C1C1E"
++            color: {
++                if (root.isFlashlight) return root.enabled ? "#007AFF" : "#F2F2F7"
++                return root.enabled ? "#FFFFFF" : "#1C1C1E"
++            }
 +            opacity: 1.0
          }
  
          ColumnLayout {
-@@ -89,17 +102,17 @@
+@@ -89,17 +119,17 @@
              MobileShell.MarqueeLabel {
                  Layout.fillWidth: true
                  inputText: root.text
@@ -2346,3 +2381,263 @@
 +        }
 +    }
 +}
+--- a/components/mobileshell/qml/widgets/notifications/NotificationCard.qml	2026-12-31 18:34:35.273507123 +0700
++++ b/components/mobileshell/qml/widgets/notifications/NotificationCard.qml	2026-12-31 18:53:17.142820502 +0700
+@@ -95,10 +95,13 @@
+         }
+     }
+ 
+-    MobileShell.PanelBackground {
++    Rectangle {
+         anchors.fill: mainCard
+-        animate: true
+-        panelType: root.panelType
++        radius: 22
++        color: Qt.rgba(0.11, 0.11, 0.125, 0.75)
++        border.width: 1
++        border.color: Qt.rgba(1, 1, 1, 0.15)
++        clip: true
+     }
+ 
+     // card
+--- a/components/mobileshell/qml/widgets/notifications/NotificationItem.qml	2026-12-31 18:34:35.273378893 +0700
++++ b/components/mobileshell/qml/widgets/notifications/NotificationItem.qml	2026-12-31 18:53:59.024242968 +0700
+@@ -99,6 +99,7 @@
+                     notificationType: notificationItem.notificationType
+                     jobState: notificationItem.jobState
+                     jobDetails: notificationItem.jobDetails
++                    opacity: 0.6
+ 
+                     time: notificationItem.time
+                     clockSource: notificationItem.clockSource
+@@ -123,18 +124,26 @@
+                 // notification icon
+                 Item {
+                     id: iconContainer
+-                    Layout.preferredWidth: Kirigami.Units.iconSizes.large
+-                    Layout.preferredHeight: Kirigami.Units.iconSizes.large
++                    Layout.preferredWidth: 38
++                    Layout.preferredHeight: 38
+                     Layout.topMargin: Kirigami.Units.smallSpacing
+                     Layout.bottomMargin: Kirigami.Units.smallSpacing
+ 
+                     visible: iconItem.shouldBeShown
+ 
++                    Rectangle {
++                        anchors.fill: parent
++                        radius: 9
++                        color: Qt.rgba(1,1,1,0.08)
++                        visible: iconItem.shouldBeShown
++                    }
++
+                     Kirigami.Icon {
+                         id: iconItem
+                         // don't show two identical icons
+                         readonly property bool shouldBeShown: valid && source != notificationItem.applicationIconSource
+                         anchors.fill: parent
++                        anchors.margins: 4
+                         smooth: true
+                         // don't show a generic "info" icon since this is a notification already
+                         source: notificationItem.icon !== "dialog-information" ? notificationItem.icon : ""
+--- a/components/mobileshell/qml/widgets/notifications/NotificationsWidget.qml	2026-12-31 18:34:35.273444987 +0700
++++ b/components/mobileshell/qml/widgets/notifications/NotificationsWidget.qml	2026-12-31 18:53:46.911648278 +0700
+@@ -206,7 +206,7 @@
+         }
+ 
+         boundsBehavior: Flickable.DragAndOvershootBounds
+-        spacing: Kirigami.Units.largeSpacing
++        spacing: 8
+ 
+         // TODO keyboard focus
+         highlightMoveDuration: 0
+--- a/quicksettings/flashlight/flashlightutil.cpp	2026-12-31 18:34:35.270928892 +0700
++++ b/quicksettings/flashlight/flashlightutil.cpp	2026-12-31 18:55:37.260589816 +0700
+@@ -26,7 +26,10 @@
+ FlashlightUtil::FlashlightUtil(QObject *parent)
+     : QObject{parent}
+     , m_device{nullptr}
++    , m_maxBrightness{0}
++    , m_brightness{0}
+     , m_isAvailable{false}
++    , m_torchEnabled{false}
+ {
+     findTorchDevice();
+ }
+@@ -38,15 +41,17 @@
+     }
+ }
+ 
+-void FlashlightUtil::toggleTorch()
++bool FlashlightUtil::writeBrightness(int value)
+ {
+-    if (!isAvailable()) {
++    if (!isAvailable() || m_device == nullptr) {
+         qWarning() << "Flashlight not available";
+-        return;
++        return false;
+     }
++    if (value < 0) value = 0;
++    if (m_maxBrightness > 0 && value > m_maxBrightness) value = m_maxBrightness;
+ 
+     const QString sysPath = udev_device_get_syspath(m_device);
+-    const QString brightness = m_torchEnabled ? "0" : m_maxBrightness;
++    const QString brightness = QString::number(value);
+     const QVariantMap args = {
+         {u"sysPath"_s, sysPath},
+         {u"brightness"_s, brightness},
+@@ -59,11 +64,44 @@
+     KAuth::ExecuteJob *job = writeAction.execute();
+     if (!job->exec()) {
+         qDebug() << "Flashlight can't be toggled: kauth returned an error code:" << job->error() << " message: " << job->errorString();
+-        return;
++        return false;
+     }
+ 
+-    m_torchEnabled = !m_torchEnabled;
+-    Q_EMIT torchChanged(m_torchEnabled);
++    m_brightness = value;
++    const bool enabled = value > 0;
++    if (m_torchEnabled != enabled) {
++        m_torchEnabled = enabled;
++        Q_EMIT torchChanged(m_torchEnabled);
++    }
++    Q_EMIT brightnessChanged(m_brightness);
++    return true;
++}
++
++void FlashlightUtil::toggleTorch()
++{
++    if (m_torchEnabled) {
++        writeBrightness(0);
++    } else {
++        int target = m_brightness > 0 ? m_brightness : m_maxBrightness;
++        if (target <= 0) target = 1;
++        writeBrightness(target);
++    }
++}
++
++void FlashlightUtil::setBrightness(int value)
++{
++    writeBrightness(value);
++}
++
++void FlashlightUtil::setBrightnessPercent(int percent)
++{
++    if (percent < 0) percent = 0;
++    if (percent > 100) percent = 100;
++    if (m_maxBrightness <= 0) return;
++    int value = (percent * m_maxBrightness + 99) / 100;
++    if (percent > 0 && value < 1) value = 1;
++    if (percent == 0) value = 0;
++    writeBrightness(value);
+ }
+ 
+ bool FlashlightUtil::torchEnabled() const
+@@ -76,6 +114,16 @@
+     return m_isAvailable;
+ }
+ 
++int FlashlightUtil::brightness() const
++{
++    return m_brightness;
++}
++
++int FlashlightUtil::maxBrightness() const
++{
++    return m_maxBrightness;
++}
++
+ void FlashlightUtil::findTorchDevice()
+ {
+     if (m_device != nullptr) {
+@@ -83,6 +131,8 @@
+     }
+     m_device = nullptr;
+     m_isAvailable = false;
++    m_maxBrightness = 0;
++    m_brightness = 0;
+ 
+     struct udev *udev = udev_new();
+     struct udev_enumerate *enumerate = udev_enumerate_new(udev);
+@@ -132,6 +182,8 @@
+ 
+     if (device == nullptr) {
+         qWarning() << "No flashlight device found";
++        udev_enumerate_unref(enumerate);
++        udev_unref(udev);
+         return;
+     }
+ 
+@@ -139,6 +191,8 @@
+ 
+     if (maxBrightness == nullptr) {
+         qWarning() << "Failed to read max_brightness from udev device";
++        udev_enumerate_unref(enumerate);
++        udev_unref(udev);
+         return;
+     }
+ 
+@@ -148,16 +202,19 @@
+ 
+     if (brightness == nullptr) {
+         qWarning() << "Failed to read brightness from udev device";
++        udev_enumerate_unref(enumerate);
++        udev_unref(udev);
+         return;
+     }
+ 
+     qInfo() << "Flash brightness : " << brightness;
+ 
+-    m_maxBrightness = maxBrightness;
++    m_maxBrightness = QString::fromLatin1(maxBrightness).toInt();
++    m_brightness = QString::fromLatin1(brightness).toInt();
+     m_device = device;
+     m_isAvailable = true;
+-    m_torchEnabled = std::strcmp(brightness, "0") != 0;
++    m_torchEnabled = m_brightness > 0;
+ 
+     udev_enumerate_unref(enumerate);
+     udev_unref(udev);
+-}
+\ No newline at end of file
++}
+--- a/quicksettings/flashlight/flashlightutil.h	2026-12-31 18:34:35.270890402 +0700
++++ b/quicksettings/flashlight/flashlightutil.h	2026-12-31 18:55:14.380610557 +0700
+@@ -16,25 +16,34 @@
+     Q_OBJECT
+     QML_ELEMENT
+     QML_SINGLETON
+-    Q_PROPERTY(bool torchEnabled READ torchEnabled NOTIFY torchChanged);
+-    Q_PROPERTY(bool available READ isAvailable CONSTANT);
++    Q_PROPERTY(bool torchEnabled READ torchEnabled NOTIFY torchChanged)
++    Q_PROPERTY(bool available READ isAvailable CONSTANT)
++    Q_PROPERTY(int brightness READ brightness WRITE setBrightness NOTIFY brightnessChanged)
++    Q_PROPERTY(int maxBrightness READ maxBrightness CONSTANT)
+ 
+ public:
+     FlashlightUtil(QObject *parent = nullptr);
+     ~FlashlightUtil();
+ 
+     Q_INVOKABLE void toggleTorch();
++    Q_INVOKABLE void setBrightness(int value);
++    Q_INVOKABLE void setBrightnessPercent(int percent);
+     bool torchEnabled() const;
+     bool isAvailable() const;
++    int brightness() const;
++    int maxBrightness() const;
+ 
+ Q_SIGNALS:
+     void torchChanged(bool value);
++    void brightnessChanged(int value);
+ 
+ private:
+     struct udev_device *m_device{nullptr};
+-    const char *m_maxBrightness{nullptr};
++    int m_maxBrightness{0};
++    int m_brightness{0};
+     bool m_isAvailable{false};
+     bool m_torchEnabled{false};
+ 
+     void findTorchDevice();
++    bool writeBrightness(int value);
+ };
