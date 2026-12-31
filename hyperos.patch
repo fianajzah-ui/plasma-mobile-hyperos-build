@@ -1,4 +1,4 @@
---- /tmp/plasma-orig/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-04-07 14:57:57.000000000 +0700
+--- a/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-04-07 14:57:57.000000000 +0700
 +++ components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-31 12:08:21.356103841 +0700
 @@ -34,11 +34,11 @@
      }
@@ -15,7 +15,7 @@
          }
  
          startSwipe();
---- /tmp/plasma-orig/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
 +++ components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 15:21:49.259615889 +0700
 @@ -214,9 +214,10 @@
          // Brightness slider
@@ -31,7 +31,7 @@
              Layout.fillWidth: true
          }
      }
---- /tmp/plasma-orig/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-04-07 14:57:57.000000000 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-04-07 14:57:57.000000000 +0700
 +++ components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-12-31 15:22:16.651894725 +0700
 @@ -37,12 +37,12 @@
      Kirigami.Theme.inherit: false
@@ -52,8 +52,8 @@
  
      function separatorColorHelper(bg, fg, baseRatio) {
          if (Kirigami.ColorUtils.brightnessForColor(bg) === Kirigami.ColorUtils.Light) {
---- /tmp/plasma-orig/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-04-07 14:57:57.000000000 +0700
-+++ components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 15:21:49.268612232 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-04-07 14:57:57.000000000 +0700
++++ components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 15:30:00.196861663 +0700
 @@ -63,15 +63,29 @@
      background: Item {
          opacity: brightnessPressedValue
@@ -113,7 +113,18 @@
  
              gradient: Gradient {
                  orientation: Gradient.Vertical
---- /tmp/plasma-orig/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-04-07 14:57:57.000000000 +0700
+@@ -118,7 +130,9 @@
+             MobileShell.BaseItem {
+                 id: statusBarProxy
+                 Layout.fillWidth: true
+-                Layout.preferredHeight: MobileShell.Constants.topPanelHeight + Kirigami.Units.gridUnit * 0.8
++                Layout.preferredHeight: MobileShell.Constants.topPanelHeight + Kirigami.Units.gridUnit * 1.2
++                Layout.leftMargin: Kirigami.Units.smallSpacing
++                Layout.rightMargin: Kirigami.Units.smallSpacing
+             }
+ 
+             MobileShell.BaseItem {
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-04-07 14:57:57.000000000 +0700
 +++ components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 15:22:27.842525346 +0700
 @@ -33,17 +33,17 @@
              anchors.right: parent.right
@@ -138,7 +149,7 @@
              color: {
                  if (root.enabled) {
                      return mouseArea.pressed ? root.enabledButtonPressedColor : root.enabledButtonColor
---- /tmp/plasma-orig/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-04-07 14:57:57.000000000 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-04-07 14:57:57.000000000 +0700
 +++ components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 15:22:58.004128727 +0700
 @@ -32,17 +32,17 @@
              anchors.right: parent.right
