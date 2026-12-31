@@ -82,7 +82,7 @@
                  if (pressed) {
                      brightnessPressedTimer.restart();
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 16:58:27.745579994 +0700
++++ components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 17:10:12.653740139 +0700
 @@ -15,6 +15,7 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -142,7 +142,7 @@
 +                    source: (PreferredDevice.sink && PreferredDevice.sink.muted) ? "audio-volume-muted" : "audio-volume-high"
 +                }
 +
-+                PC3.Slider {
++                PlasmaComponents.Slider {
 +                    id: volumeSlider
 +                    Layout.fillWidth: true
 +                    Layout.preferredHeight: 34
