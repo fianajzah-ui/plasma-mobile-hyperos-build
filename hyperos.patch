@@ -1,5 +1,5 @@
 --- /tmp/plasma-orig/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-04-07 14:57:57.000000000 +0700
-+++ plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-31 12:08:21.356103841 +0700
++++ components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-31 12:08:21.356103841 +0700
 @@ -34,11 +34,11 @@
      }
  
@@ -15,8 +15,45 @@
          }
  
          startSwipe();
+--- /tmp/plasma-orig/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
++++ components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 15:21:49.259615889 +0700
+@@ -214,9 +214,10 @@
+         // Brightness slider
+         BrightnessItem {
+             id: brightnessItem
+-            Layout.bottomMargin: Kirigami.Units.smallSpacing * 2
+-            Layout.leftMargin: Kirigami.Units.smallSpacing
+-            Layout.rightMargin: Kirigami.Units.smallSpacing
++            Layout.bottomMargin: Kirigami.Units.smallSpacing
++            Layout.leftMargin: 0
++            Layout.rightMargin: 0
++            Layout.topMargin: Kirigami.Units.smallSpacing
+             Layout.fillWidth: true
+         }
+     }
+--- /tmp/plasma-orig/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-04-07 14:57:57.000000000 +0700
++++ components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-12-31 15:22:16.651894725 +0700
+@@ -37,12 +37,12 @@
+     Kirigami.Theme.inherit: false
+     Kirigami.Theme.colorSet: Kirigami.Theme.Button
+ 
+-    readonly property color enabledButtonBorderColor: Qt.darker(Kirigami.Theme.highlightColor, 1.25)
+-    readonly property color disabledButtonBorderColor: separatorColorHelper(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.2)
+-    readonly property color enabledButtonColor: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.highlightColor, Kirigami.Theme.backgroundColor, 0.6)
+-    readonly property color enabledButtonPressedColor: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.highlightColor, Kirigami.Theme.backgroundColor, 0.4);
+-    readonly property color disabledButtonColor: Kirigami.Theme.backgroundColor
+-    readonly property color disabledButtonPressedColor: Qt.darker(disabledButtonColor, 1.1)
++    readonly property color enabledButtonBorderColor: Qt.rgba(1,1,1,0.12)
++    readonly property color disabledButtonBorderColor: Qt.rgba(1,1,1,0.10)
++    readonly property color enabledButtonColor: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.highlightColor, "transparent", 0.55)
++    readonly property color enabledButtonPressedColor: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.highlightColor, "transparent", 0.40)
++    readonly property color disabledButtonColor: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12)
++    readonly property color disabledButtonPressedColor: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.20)
+ 
+     function separatorColorHelper(bg, fg, baseRatio) {
+         if (Kirigami.ColorUtils.brightnessForColor(bg) === Kirigami.ColorUtils.Light) {
 --- /tmp/plasma-orig/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-04-07 14:57:57.000000000 +0700
-+++ plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 14:12:52.541413445 +0700
++++ components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 15:21:49.268612232 +0700
 @@ -63,15 +63,29 @@
      background: Item {
          opacity: brightnessPressedValue
@@ -76,19 +113,28 @@
  
              gradient: Gradient {
                  orientation: Gradient.Vertical
---- /tmp/plasma-orig/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 15:05:45.407652776 +0700
-@@ -214,9 +214,10 @@
-         // Brightness slider
-         BrightnessItem {
-             id: brightnessItem
--            Layout.bottomMargin: Kirigami.Units.smallSpacing * 2
--            Layout.leftMargin: Kirigami.Units.smallSpacing
--            Layout.rightMargin: Kirigami.Units.smallSpacing
-+            Layout.bottomMargin: Kirigami.Units.smallSpacing
-+            Layout.leftMargin: 0
-+            Layout.rightMargin: 0
-+            Layout.topMargin: Kirigami.Units.smallSpacing
-             Layout.fillWidth: true
+--- /tmp/plasma-orig/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-04-07 14:57:57.000000000 +0700
++++ components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 15:22:27.842525346 +0700
+@@ -33,17 +33,17 @@
+             anchors.right: parent.right
+             height: parent.height
+ 
+-            radius: Kirigami.Units.cornerRadius
+-            color: Qt.rgba(0, 0, 0, 0.075)
++            radius: Kirigami.Units.cornerRadius * 2
++            color: Qt.rgba(0, 0, 0, 0.06)
          }
-     }
+ 
+         // background color
+         Rectangle {
+             anchors.fill: parent
+-            radius: Kirigami.Units.cornerRadius
++            radius: Kirigami.Units.cornerRadius * 2
+             border.pixelAligned: false
+-            border.width: 1
+-            border.color: root.enabled ? root.enabledButtonBorderColor : root.disabledButtonBorderColor
++            border.width: root.enabled ? 0 : 1
++            border.color: root.enabled ? "transparent" : root.disabledButtonBorderColor
+             color: {
+                 if (root.enabled) {
+                     return mouseArea.pressed ? root.enabledButtonPressedColor : root.enabledButtonColor
