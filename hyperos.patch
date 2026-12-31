@@ -1108,6 +1108,27 @@
          }
      }
  
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-12-31 17:33:05.894661752 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-12-31 17:56:43.423880871 +0700
+@@ -37,12 +37,12 @@
+     Kirigami.Theme.inherit: false
+     Kirigami.Theme.colorSet: Kirigami.Theme.Button
+ 
+-    readonly property color enabledButtonBorderColor: Qt.darker(Kirigami.Theme.highlightColor, 1.25)
+-    readonly property color disabledButtonBorderColor: separatorColorHelper(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.2)
+-    readonly property color enabledButtonColor: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.highlightColor, Kirigami.Theme.backgroundColor, 0.6)
+-    readonly property color enabledButtonPressedColor: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.highlightColor, Kirigami.Theme.backgroundColor, 0.4);
+-    readonly property color disabledButtonColor: Kirigami.Theme.backgroundColor
+-    readonly property color disabledButtonPressedColor: Qt.darker(disabledButtonColor, 1.1)
++    readonly property color enabledButtonBorderColor: Qt.rgba(1,1,1,0.22)
++    readonly property color disabledButtonBorderColor: Qt.rgba(1,1,1,0.18)
++    readonly property color enabledButtonColor: Qt.rgba(0.0, 0.48, 1.0, 0.78)
++    readonly property color enabledButtonPressedColor: Qt.rgba(0.0, 0.48, 1.0, 0.90)
++    readonly property color disabledButtonColor: Qt.rgba(1,1,1,0.18)
++    readonly property color disabledButtonPressedColor: Qt.rgba(1,1,1,0.28)
+ 
+     function separatorColorHelper(bg, fg, baseRatio) {
+         if (Kirigami.ColorUtils.brightnessForColor(bg) === Kirigami.ColorUtils.Light) {
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 17:33:05.894764929 +0700
 +++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 17:33:50.980988552 +0700
 @@ -63,28 +63,33 @@
@@ -1157,8 +1178,8 @@
  
          Rectangle {
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 17:33:05.894684669 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 17:33:05.918498107 +0700
-@@ -33,22 +33,22 @@
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 17:56:34.089264114 +0700
+@@ -33,22 +33,37 @@
              anchors.right: parent.right
              height: parent.height
  
@@ -1169,7 +1190,7 @@
          }
  
 -        // background color
-+        // background color (frosted dark glass)
++        // background color (frosted glass, iOS-like)
          Rectangle {
              anchors.fill: parent
 -            radius: Kirigami.Units.cornerRadius
@@ -1177,18 +1198,33 @@
              border.pixelAligned: false
              border.width: 1
 -            border.color: root.enabled ? root.enabledButtonBorderColor : root.disabledButtonBorderColor
-+            border.color: Qt.rgba(1, 1, 1, 0.15)
++            border.color: root.enabled ? Qt.rgba(1,1,1,0.22) : Qt.rgba(1,1,1,0.18)
              color: {
                  if (root.enabled) {
 -                    return mouseArea.pressed ? root.enabledButtonPressedColor : root.enabledButtonColor
-+                    return mouseArea.pressed ? Qt.rgba(0.0, 0.48, 1.0, 0.95) : Qt.rgba(0.0, 0.48, 1.0, 0.90) // #007AFF
++                    return mouseArea.pressed ? Qt.rgba(0.0, 0.48, 1.0, 0.85) : Qt.rgba(0.0, 0.48, 1.0, 0.78) // #007AFF glass
                  } else {
 -                    return mouseArea.pressed ? root.disabledButtonPressedColor : root.disabledButtonColor
-+                    return mouseArea.pressed ? Qt.rgba(1,1,1,0.24) : Qt.rgba(1,1,1,0.16)
++                    return mouseArea.pressed ? Qt.rgba(1,1,1,0.28) : Qt.rgba(1,1,1,0.18)
++                }
++            }
++
++            // top glass highlight
++            Rectangle {
++                anchors.left: parent.left
++                anchors.right: parent.right
++                anchors.top: parent.top
++                anchors.margins: 1
++                height: parent.height * 0.45
++                radius: 21
++                color: "transparent"
++                gradient: Gradient {
++                    GradientStop { position: 0.0; color: Qt.rgba(1,1,1, root.enabled ? 0.28 : 0.20) }
++                    GradientStop { position: 1.0; color: Qt.rgba(1,1,1,0.0) }
                  }
              }
          }
-@@ -74,9 +74,10 @@
+@@ -74,9 +89,10 @@
              id: icon
              anchors.top: parent.top
              anchors.left: parent.left
@@ -1200,7 +1236,7 @@
          }
  
          ColumnLayout {
-@@ -89,17 +90,17 @@
+@@ -89,17 +105,17 @@
              MobileShell.MarqueeLabel {
                  Layout.fillWidth: true
                  inputText: root.text
@@ -1221,6 +1257,56 @@
              }
          }
      }
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 17:33:05.894726700 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 17:57:00.537153015 +0700
+@@ -32,14 +32,14 @@
+             anchors.right: parent.right
+             height: parent.height
+ 
+-            radius: Kirigami.Units.cornerRadius
+-            color: Qt.rgba(0, 0, 0, 0.075)
++            radius: height / 2
++            color: Qt.rgba(0, 0, 0, 0.08)
+         }
+ 
+-        // background
++        // background (glass)
+         Rectangle {
+             anchors.fill: parent
+-            radius: Kirigami.Units.cornerRadius
++            radius: height / 2
+             border.pixelAligned: false
+             border.width: 1
+             border.color: root.enabled ? root.enabledButtonBorderColor : root.disabledButtonBorderColor
+@@ -50,6 +50,20 @@
+                     return mouseArea.pressed ? root.disabledButtonPressedColor : root.disabledButtonColor
+                 }
+             }
++
++            Rectangle {
++                anchors.left: parent.left
++                anchors.right: parent.right
++                anchors.top: parent.top
++                anchors.margins: 1
++                height: parent.height * 0.45
++                radius: height / 2
++                color: "transparent"
++                gradient: Gradient {
++                    GradientStop { position: 0.0; color: Qt.rgba(1,1,1, root.enabled ? 0.28 : 0.18) }
++                    GradientStop { position: 1.0; color: Qt.rgba(1,1,1,0.0) }
++                }
++            }
+         }
+     }
+ 
+@@ -75,6 +89,7 @@
+             implicitWidth: Kirigami.Units.iconSizes.smallMedium
+             implicitHeight: width
+             source: root.icon
++            color: root.enabled ? "#FFFFFF" : Kirigami.Theme.textColor
+         }
+     }
+ }
 --- /dev/null	2026-04-16 01:32:55.723999998 +0700
 +++ b/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml	2026-12-31 17:33:05.918928211 +0700
 @@ -0,0 +1,82 @@
@@ -2162,8 +2248,8 @@
 +    }
 +}
 --- /dev/null	2026-04-16 01:32:55.723999998 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml	2026-12-31 17:33:05.921273883 +0700
-@@ -0,0 +1,76 @@
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml	2026-12-31 17:57:13.566158778 +0700
+@@ -0,0 +1,90 @@
 +import QtQuick
 +import QtQuick.Layouts
 +import org.kde.kirigami as Kirigami
@@ -2204,12 +2290,26 @@
 +            Rectangle {
 +                anchors.fill: parent
 +                radius: width / 2
-+                color: root.active ? root.activeColor : root.inactiveColor
++                color: root.active ? Qt.rgba(0.0, 0.48, 1.0, 0.78) : Qt.rgba(1,1,1,0.18)
 +                border.width: 1
-+                border.color: root.active ? Qt.rgba(1,1,1,0.25) : Qt.rgba(1,1,1,0.10)
++                border.color: root.active ? Qt.rgba(1,1,1,0.25) : Qt.rgba(1,1,1,0.14)
 +
 +                Behavior on color {
 +                    ColorAnimation { duration: 180; easing.type: Easing.OutCubic }
++                }
++
++                Rectangle {
++                    anchors.left: parent.left
++                    anchors.right: parent.right
++                    anchors.top: parent.top
++                    anchors.margins: 1
++                    height: parent.height * 0.45
++                    radius: height / 2
++                    color: "transparent"
++                    gradient: Gradient {
++                        GradientStop { position: 0.0; color: Qt.rgba(1,1,1, root.active ? 0.28 : 0.18) }
++                        GradientStop { position: 1.0; color: Qt.rgba(1,1,1,0.0) }
++                    }
 +                }
 +            }
 +
