@@ -1,5 +1,5 @@
---- a/components/mobileshell/CMakeLists.txt	2026-12-31 17:33:05.893872796 +0700
-+++ b/components/mobileshell/CMakeLists.txt	2026-12-31 17:33:05.921550705 +0700
+--- a/components/mobileshell/CMakeLists.txt	2026-12-31 18:34:35.273013997 +0700
++++ b/components/mobileshell/CMakeLists.txt	2026-12-31 18:34:35.292930102 +0700
 @@ -142,6 +142,15 @@
      PATH actiondrawer/private
  )
@@ -16,8 +16,8 @@
  
  target_link_libraries(mobileshellplugin
      PUBLIC
---- a/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-12-31 17:33:05.894555919 +0700
-+++ b/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-12-31 17:33:05.913811607 +0700
+--- a/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-12-31 18:34:35.274004467 +0700
++++ b/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-12-31 18:34:35.293123904 +0700
 @@ -110,6 +110,17 @@
          Landscape
      }
@@ -36,8 +36,8 @@
      /**
       * Emitted when the drawer has closed.
       */
---- a/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-31 17:33:05.894527638 +0700
-+++ b/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-31 17:33:05.914301710 +0700
+--- a/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-31 18:34:35.273967279 +0700
++++ b/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-31 18:34:35.293262967 +0700
 @@ -34,11 +34,13 @@
      }
  
@@ -55,8 +55,8 @@
          }
  
          startSwipe();
---- a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-31 17:33:05.894588732 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-31 17:33:05.914853584 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-31 18:34:35.274041654 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-31 18:34:35.293460779 +0700
 @@ -5,6 +5,7 @@
  import QtQuick.Controls 2.15
  import QtQuick.Window 2.2
@@ -219,8 +219,8 @@
      // Components shared between the two layouts.
      // This allows us to avoid having to reload the components every time the screen size changes.
  
---- a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-31 17:33:05.894711075 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-31 17:33:05.915444728 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-31 18:34:35.274182852 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-31 18:34:35.293656560 +0700
 @@ -24,7 +24,7 @@
      property alias notificationWidget: notificationWidget
      property real contentY: notificationWidget.listView.contentY
@@ -244,8 +244,8 @@
  
          transform: [
              Translate {
---- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 17:33:05.894623159 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 17:33:05.916987798 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 18:34:35.274087696 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 18:34:35.293826821 +0700
 @@ -15,6 +15,11 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -1108,8 +1108,8 @@
          }
      }
  
---- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-12-31 17:33:05.894661752 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-12-31 17:56:43.423880871 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-12-31 18:34:35.274128633 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-12-31 18:34:35.294526144 +0700
 @@ -37,12 +37,12 @@
      Kirigami.Theme.inherit: false
      Kirigami.Theme.colorSet: Kirigami.Theme.Button
@@ -1129,8 +1129,8 @@
  
      function separatorColorHelper(bg, fg, baseRatio) {
          if (Kirigami.ColorUtils.brightnessForColor(bg) === Kirigami.ColorUtils.Light) {
---- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 17:33:05.894764929 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 17:33:50.980988552 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 18:34:35.274254831 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 18:34:35.294643905 +0700
 @@ -63,28 +63,33 @@
      background: Item {
          opacity: brightnessPressedValue
@@ -1177,202 +1177,147 @@
          }
  
          Rectangle {
---- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 17:33:05.894684669 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 18:23:35.355673092 +0700
-@@ -1,107 +0,0 @@
--/*
-- *   SPDX-FileCopyrightText: 2015 Marco Martin <notmart@gmail.com>
-- *   SPDX-FileCopyrightText: 2021 Devin Lin <devin@kde.org>
-- *
-- *   SPDX-License-Identifier: LGPL-2.0-or-later
-- */
--
--import QtQuick 2.15
--import QtQuick.Layouts 1.1
--
--import org.kde.kirigami as Kirigami
--
--import org.kde.plasma.core as PlasmaCore
--import org.kde.plasma.private.mobileshell as MobileShell
--import org.kde.plasma.private.mobileshell.shellsettingsplugin as ShellSettings
--import org.kde.plasma.components 3.0 as PlasmaComponents
--
--QuickSettingsDelegate {
--    id: root
--
--    padding: Kirigami.Units.smallSpacing * 2
--    iconItem: icon
--
--    // scale animation on press
--    zoomScale: (ShellSettings.Settings.animationsEnabled && mouseArea.pressed) ? 0.9 : 1
--
--    background: Item {
--        // very simple shadow for performance
--        Rectangle {
--            anchors.top: parent.top
--            anchors.topMargin: 1
--            anchors.left: parent.left
--            anchors.right: parent.right
--            height: parent.height
--
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 18:34:35.274148165 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 18:35:04.202009680 +0700
+@@ -33,22 +33,22 @@
+             anchors.right: parent.right
+             height: parent.height
+ 
 -            radius: Kirigami.Units.cornerRadius
 -            color: Qt.rgba(0, 0, 0, 0.075)
--        }
--
++            radius: 22
++            color: Qt.rgba(0, 0, 0, 0.06)
+         }
+ 
 -        // background color
--        Rectangle {
--            anchors.fill: parent
++        // background color (iOS solid style)
+         Rectangle {
+             anchors.fill: parent
 -            radius: Kirigami.Units.cornerRadius
--            border.pixelAligned: false
--            border.width: 1
++            radius: 22
+             border.pixelAligned: false
+             border.width: 1
 -            border.color: root.enabled ? root.enabledButtonBorderColor : root.disabledButtonBorderColor
--            color: {
--                if (root.enabled) {
++            border.color: root.enabled ? "transparent" : Qt.rgba(0,0,0,0.06)
+             color: {
+                 if (root.enabled) {
 -                    return mouseArea.pressed ? root.enabledButtonPressedColor : root.enabledButtonColor
--                } else {
++                    return mouseArea.pressed ? Qt.darker("#007AFF", 1.1) : "#007AFF"
+                 } else {
 -                    return mouseArea.pressed ? root.disabledButtonPressedColor : root.disabledButtonColor
--                }
--            }
--        }
--    }
--
--    MobileShell.HapticsEffect {
--        id: haptics
--    }
--
--    contentItem: MouseArea {
--        id: mouseArea
--
--        onPressed: haptics.buttonVibrate()
--        onClicked: root.delegateClick()
--        onPressAndHold: {
--            haptics.buttonVibrate();
--            root.delegatePressAndHold();
--        }
--
--        cursorShape: Qt.PointingHandCursor
--
--        Kirigami.Icon {
--            id: icon
--            anchors.top: parent.top
--            anchors.left: parent.left
++                    return mouseArea.pressed ? "#D1D1D6" : "#E5E5EA"
+                 }
+             }
+         }
+@@ -71,12 +71,25 @@
+         cursorShape: Qt.PointingHandCursor
+ 
+         Kirigami.Icon {
++            id: iconShadow
++            anchors.centerIn: icon
++            anchors.verticalCenterOffset: 1
++            implicitWidth: 28
++            implicitHeight: 28
++            source: root.icon
++            color: "#000000"
++            opacity: 0.18
++        }
++
++        Kirigami.Icon {
+             id: icon
+             anchors.top: parent.top
+             anchors.left: parent.left
 -            implicitWidth: Kirigami.Units.iconSizes.small
 -            implicitHeight: width
--            source: root.icon
--        }
--
--        ColumnLayout {
--            id: column
--            spacing: Kirigami.Units.smallSpacing
--            anchors.right: parent.right
--            anchors.left: parent.left
--            anchors.bottom: parent.bottom
--
--            MobileShell.MarqueeLabel {
--                Layout.fillWidth: true
--                inputText: root.text
++            implicitWidth: 28
++            implicitHeight: 28
+             source: root.icon
++            color: root.enabled ? "#FFFFFF" : "#1C1C1E"
++            opacity: 1.0
+         }
+ 
+         ColumnLayout {
+@@ -89,17 +102,17 @@
+             MobileShell.MarqueeLabel {
+                 Layout.fillWidth: true
+                 inputText: root.text
 -                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.75 // TODO base height off of size of delegate
--                font.weight: Font.Bold
--            }
--
--            MobileShell.MarqueeLabel {
--                // if no status is given, just use On/Off
--                inputText: root.status ? root.status : (root.enabled ? i18n("On") : i18n("Off"))
++                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.9
+                 font.weight: Font.Bold
+             }
+ 
+             MobileShell.MarqueeLabel {
+                 // if no status is given, just use On/Off
+                 inputText: root.status ? root.status : (root.enabled ? i18n("On") : i18n("Off"))
 -                opacity: 0.6
--
--                Layout.fillWidth: true
++                opacity: 0.75
+ 
+                 Layout.fillWidth: true
 -                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.75
--            }
--        }
--    }
--}
--
---- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 17:33:05.894726700 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 18:24:01.116810148 +0700
-@@ -1,81 +0,0 @@
--/*
-- *   SPDX-FileCopyrightText: 2021 Devin Lin <devin@kde.org>
-- *
-- *   SPDX-License-Identifier: LGPL-2.0-or-later
-- */
--
--import QtQuick 2.1
--import QtQuick.Layouts 1.1
--
--import org.kde.kirigami as Kirigami
--
--import org.kde.plasma.private.mobileshell as MobileShell
--import org.kde.plasma.core as PlasmaCore
--import org.kde.plasma.private.nanoshell 2.0 as NanoShell
--import org.kde.plasma.private.mobileshell.shellsettingsplugin as ShellSettings
--import org.kde.plasma.components 3.0 as PlasmaComponents
--
--QuickSettingsDelegate {
--    id: root
--
--    iconItem: icon
--
--    // scale animation on press
--    zoomScale: (ShellSettings.Settings.animationsEnabled && mouseArea.pressed) ? 0.9 : 1
--
--    background: Item {
--        // very simple shadow for performance
--        Rectangle {
--            anchors.top: parent.top
--            anchors.topMargin: 1
--            anchors.left: parent.left
--            anchors.right: parent.right
--            height: parent.height
--
++                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.78
+             }
+         }
+     }
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 18:34:35.274202696 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 18:35:04.202140514 +0700
+@@ -32,22 +32,22 @@
+             anchors.right: parent.right
+             height: parent.height
+ 
 -            radius: Kirigami.Units.cornerRadius
 -            color: Qt.rgba(0, 0, 0, 0.075)
--        }
--
++            radius: height / 2
++            color: Qt.rgba(0, 0, 0, 0.08)
+         }
+ 
 -        // background
--        Rectangle {
--            anchors.fill: parent
++        // background (iOS solid)
+         Rectangle {
+             anchors.fill: parent
 -            radius: Kirigami.Units.cornerRadius
--            border.pixelAligned: false
--            border.width: 1
++            radius: height / 2
+             border.pixelAligned: false
+             border.width: 1
 -            border.color: root.enabled ? root.enabledButtonBorderColor : root.disabledButtonBorderColor
--            color: {
--                if (root.enabled) {
++            border.color: root.enabled ? "transparent" : Qt.rgba(0,0,0,0.06)
+             color: {
+                 if (root.enabled) {
 -                    return mouseArea.pressed ? root.enabledButtonPressedColor : root.enabledButtonColor
--                } else {
++                    return mouseArea.pressed ? Qt.darker("#007AFF", 1.1) : "#007AFF"
+                 } else {
 -                    return mouseArea.pressed ? root.disabledButtonPressedColor : root.disabledButtonColor
--                }
--            }
--        }
--    }
--
--    MobileShell.HapticsEffect {
--        id: haptics
--    }
--
--    contentItem: MouseArea {
--        id: mouseArea
--
--        onPressed: haptics.buttonVibrate();
--        onClicked: root.delegateClick()
--        onPressAndHold: {
--            haptics.buttonVibrate();
--            root.delegatePressAndHold();
--        }
--
--        cursorShape: Qt.PointingHandCursor
--
--        Kirigami.Icon {
--            id: icon
--            anchors.centerIn: parent
++                    return mouseArea.pressed ? "#D1D1D6" : "#E5E5EA"
+                 }
+             }
+         }
+@@ -70,11 +70,23 @@
+         cursorShape: Qt.PointingHandCursor
+ 
+         Kirigami.Icon {
++            anchors.centerIn: icon
++            anchors.verticalCenterOffset: 1
++            implicitWidth: 24
++            implicitHeight: 24
++            source: root.icon
++            color: "#000000"
++            opacity: 0.18
++        }
++
++        Kirigami.Icon {
+             id: icon
+             anchors.centerIn: parent
 -            implicitWidth: Kirigami.Units.iconSizes.smallMedium
 -            implicitHeight: width
--            source: root.icon
--        }
--    }
--}
--
++            implicitWidth: 24
++            implicitHeight: 24
+             source: root.icon
++            color: root.enabled ? "#FFFFFF" : "#1C1C1E"
++            opacity: 1.0
+         }
+     }
+ }
 --- /dev/null	2026-04-16 01:32:55.723999998 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml	2026-12-31 17:33:05.918928211 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml	2026-12-31 18:34:35.295027030 +0700
 @@ -0,0 +1,82 @@
 +import QtQuick
 +import QtQuick.Layouts
@@ -1457,7 +1402,7 @@
 +    }
 +}
 --- /dev/null	2026-04-16 01:32:55.723999998 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCenter.qml	2026-12-31 17:33:05.918987794 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCenter.qml	2026-12-31 18:34:35.295290259 +0700
 @@ -0,0 +1,434 @@
 +import QtQuick
 +import QtQuick.Layouts
@@ -1894,7 +1839,7 @@
 +    }
 +}
 --- /dev/null	2026-04-16 01:32:55.723999998 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	2026-12-31 17:33:05.919987792 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	2026-12-31 18:34:35.295522655 +0700
 @@ -0,0 +1,253 @@
 +import QtQuick
 +import QtQuick.Layouts
@@ -2150,7 +2095,7 @@
 +    }
 +}
 --- /dev/null	2026-04-16 01:32:55.723999998 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml	2026-12-31 17:33:05.920920810 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml	2026-12-31 18:34:35.295682134 +0700
 @@ -0,0 +1,159 @@
 +import QtQuick
 +
@@ -2312,7 +2257,7 @@
 +    }
 +}
 --- /dev/null	2026-04-16 01:32:55.723999998 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml	2026-12-31 18:24:16.620548156 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml	2026-12-31 18:35:04.202216920 +0700
 @@ -0,0 +1,87 @@
 +import QtQuick
 +import QtQuick.Layouts
