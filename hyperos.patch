@@ -1,5 +1,5 @@
---- a/components/mobileshell/CMakeLists.txt	2026-12-31 19:27:08.509323892 +0700
-+++ b/components/mobileshell/CMakeLists.txt	2026-12-31 19:27:08.590298005 +0700
+--- a/components/mobileshell/CMakeLists.txt	2026-12-31 20:23:04.347714390 +0700
++++ b/components/mobileshell/CMakeLists.txt	2026-12-31 20:23:04.366112668 +0700
 @@ -142,6 +142,15 @@
      PATH actiondrawer/private
  )
@@ -16,8 +16,8 @@
  
  target_link_libraries(mobileshellplugin
      PUBLIC
---- a/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-12-31 19:27:08.510208476 +0700
-+++ b/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-12-31 19:27:08.590609828 +0700
+--- a/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-12-31 20:23:04.349002040 +0700
++++ b/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-12-31 20:23:04.366584574 +0700
 @@ -110,6 +110,17 @@
          Landscape
      }
@@ -36,8 +36,8 @@
      /**
       * Emitted when the drawer has closed.
       */
---- a/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-31 19:27:08.510171862 +0700
-+++ b/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-31 19:27:08.590817224 +0700
+--- a/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-31 20:23:04.348973030 +0700
++++ b/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-31 20:23:04.366987264 +0700
 @@ -34,11 +34,13 @@
      }
  
@@ -55,8 +55,8 @@
          }
  
          startSwipe();
---- a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-31 19:27:08.510246185 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-31 19:27:08.591069881 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-31 20:23:04.349030267 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-31 20:23:04.367442347 +0700
 @@ -5,6 +5,7 @@
  import QtQuick.Controls 2.15
  import QtQuick.Window 2.2
@@ -219,8 +219,8 @@
      // Components shared between the two layouts.
      // This allows us to avoid having to reload the components every time the screen size changes.
  
---- a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-31 19:27:08.510424570 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-31 19:27:08.591365871 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-31 20:23:04.349142658 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-31 20:23:04.367981906 +0700
 @@ -24,7 +24,7 @@
      property alias notificationWidget: notificationWidget
      property real contentY: notificationWidget.listView.contentY
@@ -244,8 +244,8 @@
  
          transform: [
              Translate {
---- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 19:27:08.510297487 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 19:27:08.592053893 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 20:23:04.349066932 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 20:23:04.369001547 +0700
 @@ -15,6 +15,11 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -1108,8 +1108,8 @@
          }
      }
  
---- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-12-31 19:27:08.510336601 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-12-31 19:27:08.592685404 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-12-31 20:23:04.349099014 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-12-31 20:23:04.370494188 +0700
 @@ -37,12 +37,12 @@
      Kirigami.Theme.inherit: false
      Kirigami.Theme.colorSet: Kirigami.Theme.Button
@@ -1129,8 +1129,8 @@
  
      function separatorColorHelper(bg, fg, baseRatio) {
          if (Kirigami.ColorUtils.brightnessForColor(bg) === Kirigami.ColorUtils.Light) {
---- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 19:27:08.510501081 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 19:27:08.592863998 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 20:23:04.349208697 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 20:23:04.370836464 +0700
 @@ -63,28 +63,33 @@
      background: Item {
          opacity: brightnessPressedValue
@@ -1177,8 +1177,8 @@
          }
  
          Rectangle {
---- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 19:27:08.510388737 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 19:28:05.898807050 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 20:23:04.349114222 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 20:23:49.819638542 +0700
 @@ -33,24 +33,20 @@
              anchors.right: parent.right
              height: parent.height
@@ -1205,8 +1205,8 @@
 -                    return mouseArea.pressed ? root.disabledButtonPressedColor : root.disabledButtonColor
 -                }
 -            }
-+            border.color: root.enabled ? Qt.rgba(1,1,1,0.35) : Qt.rgba(1,1,1,0.18)
-+            color: root.enabled ? (mouseArea.pressed ? "#E5E5EA" : "#F2F2F7")
++            border.color: root.enabled ? Qt.rgba(1,1,1,0.20) : Qt.rgba(1,1,1,0.18)
++            color: root.enabled ? (mouseArea.pressed ? Qt.darker("#007AFF", 1.1) : "#007AFF")
 +                                : (mouseArea.pressed ? Qt.rgba(0.16,0.16,0.18,0.75) : Qt.rgba(0.098,0.098,0.118,0.65))
 +            Behavior on color { ColorAnimation { duration: 180 } }
          }
@@ -1238,7 +1238,7 @@
 +            implicitWidth: 28
 +            implicitHeight: 28
              source: root.icon
-+            color: root.enabled ? "#007AFF" : "#FFFFFF"
++            color: "#FFFFFF"
 +            opacity: 1.0
          }
  
@@ -1264,8 +1264,8 @@
              }
          }
      }
---- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 19:27:08.510444154 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 19:27:51.710255290 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 20:23:04.349158230 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 20:23:49.819804368 +0700
 @@ -32,24 +32,20 @@
              anchors.right: parent.right
              height: parent.height
@@ -1292,8 +1292,8 @@
 -                    return mouseArea.pressed ? root.disabledButtonPressedColor : root.disabledButtonColor
 -                }
 -            }
-+            border.color: root.enabled ? Qt.rgba(1,1,1,0.35) : Qt.rgba(1,1,1,0.18)
-+            color: root.enabled ? (mouseArea.pressed ? "#E5E5EA" : "#F2F2F7")
++            border.color: root.enabled ? Qt.rgba(1,1,1,0.20) : Qt.rgba(1,1,1,0.18)
++            color: root.enabled ? (mouseArea.pressed ? Qt.darker("#007AFF", 1.1) : "#007AFF")
 +                                : (mouseArea.pressed ? Qt.rgba(0.16,0.16,0.18,0.75) : Qt.rgba(0.098,0.098,0.118,0.65))
 +            Behavior on color { ColorAnimation { duration: 180 } }
          }
@@ -1320,13 +1320,13 @@
 +            implicitWidth: 24
 +            implicitHeight: 24
              source: root.icon
-+            color: root.enabled ? "#007AFF" : "#FFFFFF"
++            color: "#FFFFFF"
 +            opacity: 1.0
          }
      }
  }
---- /dev/null	2026-04-16 01:32:55.723999998 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml	2026-12-31 19:27:08.593475978 +0700
+--- /dev/null	2026-04-16 01:32:55.890485207 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml	2026-12-31 20:23:04.371939070 +0700
 @@ -0,0 +1,82 @@
 +import QtQuick
 +import QtQuick.Layouts
@@ -1410,8 +1410,8 @@
 +        onLongPressed: root.pressAndHold()
 +    }
 +}
---- /dev/null	2026-04-16 01:32:55.723999998 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCenter.qml	2026-12-31 19:27:08.593894989 +0700
+--- /dev/null	2026-04-16 01:32:55.890485207 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCenter.qml	2026-12-31 20:23:04.372661277 +0700
 @@ -0,0 +1,434 @@
 +import QtQuick
 +import QtQuick.Layouts
@@ -1847,8 +1847,8 @@
 +        }
 +    }
 +}
---- /dev/null	2026-04-16 01:32:55.723999998 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	2026-12-31 19:28:42.794596488 +0700
+--- /dev/null	2026-04-16 01:32:55.890485207 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	2026-12-31 20:23:04.373319476 +0700
 @@ -0,0 +1,253 @@
 +import QtQuick
 +import QtQuick.Layouts
@@ -2103,8 +2103,8 @@
 +        onReleased: root.spawnRipple(root.rippleY)
 +    }
 +}
---- /dev/null	2026-04-16 01:32:55.723999998 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml	2026-12-31 19:27:08.594509416 +0700
+--- /dev/null	2026-04-16 01:32:55.890485207 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml	2026-12-31 20:23:04.373812474 +0700
 @@ -0,0 +1,159 @@
 +import QtQuick
 +
@@ -2265,8 +2265,8 @@
 +        }
 +    }
 +}
---- /dev/null	2026-04-16 01:32:55.723999998 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml	2026-12-31 19:27:51.710384249 +0700
+--- /dev/null	2026-04-16 01:32:55.890485207 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml	2026-12-31 20:23:49.819927019 +0700
 @@ -0,0 +1,87 @@
 +import QtQuick
 +import QtQuick.Layouts
@@ -2308,9 +2308,9 @@
 +            Rectangle {
 +                anchors.fill: parent
 +                radius: width / 2
-+                color: root.active ? "#F2F2F7" : Qt.rgba(0.098,0.098,0.118,0.65)
++                color: root.active ? "#007AFF" : Qt.rgba(0.098,0.098,0.118,0.65)
 +                border.width: 1
-+                border.color: root.active ? Qt.rgba(1,1,1,0.35) : Qt.rgba(1,1,1,0.18)
++                border.color: root.active ? Qt.rgba(1,1,1,0.20) : Qt.rgba(1,1,1,0.18)
 +
 +                Behavior on color {
 +                    ColorAnimation { duration: 180; easing.type: Easing.OutCubic }
@@ -2332,7 +2332,7 @@
 +                width: 24
 +                height: 24
 +                source: root.iconSource
-+                color: root.active ? "#007AFF" : "#FFFFFF"
++                color: "#FFFFFF"
 +                opacity: 1.0
 +            }
 +
@@ -2355,8 +2355,19 @@
 +        }
 +    }
 +}
---- a/components/mobileshell/qml/widgets/notifications/NotificationCard.qml	2026-12-31 19:27:08.509821444 +0700
-+++ b/components/mobileshell/qml/widgets/notifications/NotificationCard.qml	2026-12-31 19:28:55.249735422 +0700
+--- a/components/mobileshell/qml/dataproviders/BluetoothInfo.qml	2026-12-31 20:23:04.348914283 +0700
++++ b/components/mobileshell/qml/dataproviders/BluetoothInfo.qml	2026-12-31 20:23:16.432046919 +0700
+@@ -15,7 +15,7 @@
+ QtObject {
+     id: root
+     readonly property bool isVisible: BluezQt.Manager.bluetoothOperational
+-    readonly property string icon: deviceConnected ? "network-bluetooth-activated" : "network-bluetooth"
++    readonly property string icon: "network-bluetooth"
+ 
+     property bool deviceConnected: false
+ 
+--- a/components/mobileshell/qml/widgets/notifications/NotificationCard.qml	2026-12-31 20:23:04.348660128 +0700
++++ b/components/mobileshell/qml/widgets/notifications/NotificationCard.qml	2026-12-31 20:23:04.374357085 +0700
 @@ -95,10 +95,13 @@
          }
      }
@@ -2374,8 +2385,8 @@
      }
  
      // card
---- a/components/mobileshell/qml/widgets/notifications/NotificationItem.qml	2026-12-31 19:27:08.509703059 +0700
-+++ b/components/mobileshell/qml/widgets/notifications/NotificationItem.qml	2026-12-31 19:29:05.460202237 +0700
+--- a/components/mobileshell/qml/widgets/notifications/NotificationItem.qml	2026-12-31 20:23:04.348029636 +0700
++++ b/components/mobileshell/qml/widgets/notifications/NotificationItem.qml	2026-12-31 20:23:04.374667488 +0700
 @@ -99,6 +99,7 @@
                      notificationType: notificationItem.notificationType
                      jobState: notificationItem.jobState
@@ -2413,8 +2424,8 @@
                          smooth: true
                          // don't show a generic "info" icon since this is a notification already
                          source: notificationItem.icon !== "dialog-information" ? notificationItem.icon : ""
---- a/components/mobileshell/qml/widgets/notifications/NotificationsWidget.qml	2026-12-31 19:27:08.509760299 +0700
-+++ b/components/mobileshell/qml/widgets/notifications/NotificationsWidget.qml	2026-12-31 19:29:10.303040988 +0700
+--- a/components/mobileshell/qml/widgets/notifications/NotificationsWidget.qml	2026-12-31 20:23:04.348075780 +0700
++++ b/components/mobileshell/qml/widgets/notifications/NotificationsWidget.qml	2026-12-31 20:23:04.375004035 +0700
 @@ -206,7 +206,7 @@
          }
  
@@ -2424,8 +2435,41 @@
  
          // TODO keyboard focus
          highlightMoveDuration: 0
---- a/quicksettings/flashlight/package/contents/ui/main.qml	2026-12-31 19:27:08.507323941 +0700
-+++ b/quicksettings/flashlight/package/contents/ui/main.qml	2026-12-31 19:29:22.259890280 +0700
+--- a/quicksettings/airplanemode/contents/ui/main.qml	2026-12-31 20:23:04.346465019 +0700
++++ b/quicksettings/airplanemode/contents/ui/main.qml	2026-12-31 20:23:16.432201182 +0700
+@@ -11,7 +11,7 @@
+ 
+ QS.QuickSetting {
+     text: i18n("Airplane Mode")
+-    icon: PlasmaNM.Configuration.airplaneModeEnabled ? "network-flightmode-on" : "network-flightmode-off"
++    icon: "network-flightmode-on"
+     status: ""
+     enabled: PlasmaNM.Configuration.airplaneModeEnabled
+ 
+--- a/quicksettings/battery/contents/ui/main.qml	2026-12-31 20:23:04.347208111 +0700
++++ b/quicksettings/battery/contents/ui/main.qml	2026-12-31 20:23:16.432308782 +0700
+@@ -9,7 +9,7 @@
+ QS.QuickSetting {
+     text: i18n("Battery")
+     status: i18n("%1%", MobileShell.BatteryInfo.percent)
+-    icon: "battery-full" + (MobileShell.BatteryInfo.pluggedIn ? "-charging" : "")
++icon: "battery-full"
+     enabled: false
+     settingsCommand: "plasma-open-settings kcm_mobile_power"
+ }
+--- a/quicksettings/donotdisturb/contents/ui/main.qml	2026-12-31 20:23:04.346243780 +0700
++++ b/quicksettings/donotdisturb/contents/ui/main.qml	2026-12-31 20:23:16.432254722 +0700
+@@ -10,7 +10,7 @@
+ 
+ QS.QuickSetting {
+     text: i18n("Do Not Disturb")
+-    icon: enabled ? "notifications-disabled" : "notifications"
++    icon: "notifications-disabled"
+     status: ""
+     enabled: MobileShellState.ShellDBusClient.doNotDisturb
+ 
+--- a/quicksettings/flashlight/package/contents/ui/main.qml	2026-12-31 20:23:04.346110817 +0700
++++ b/quicksettings/flashlight/package/contents/ui/main.qml	2026-12-31 20:23:04.375330010 +0700
 @@ -10,7 +10,7 @@
      text: i18n("Flashlight")
      icon: FlashlightUtil.torchEnabled ? "flashlight-on" : "flashlight-off"
@@ -2435,3 +2479,14 @@
      function toggle() {
          FlashlightUtil.toggleTorch()
      }
+--- a/quicksettings/wifi/contents/ui/main.qml	2026-12-31 20:23:04.346915676 +0700
++++ b/quicksettings/wifi/contents/ui/main.qml	2026-12-31 20:23:16.432137331 +0700
+@@ -14,7 +14,7 @@
+ 
+     text: i18n("Wi-Fi")
+     status: enabledConnections.wirelessEnabled ? MobileShell.NetworkInfo.wirelessStatus.wifiSSID : ""
+-    icon: enabledConnections.wirelessEnabled ? "network-wireless" : "network-wireless-disconnected"
++    icon: "network-wireless"
+     settingsCommand: "plasma-open-settings kcm_mobile_wifi"
+     enabled: enabledConnections.wirelessEnabled
+ 
