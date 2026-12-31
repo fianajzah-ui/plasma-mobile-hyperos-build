@@ -138,3 +138,28 @@
              color: {
                  if (root.enabled) {
                      return mouseArea.pressed ? root.enabledButtonPressedColor : root.enabledButtonColor
+--- /tmp/plasma-orig/plasma-mobile-6.6.4/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-04-07 14:57:57.000000000 +0700
++++ components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 15:22:58.004128727 +0700
+@@ -32,17 +32,17 @@
+             anchors.right: parent.right
+             height: parent.height
+ 
+-            radius: Kirigami.Units.cornerRadius
+-            color: Qt.rgba(0, 0, 0, 0.075)
++            radius: height / 2
++            color: Qt.rgba(0, 0, 0, 0.06)
+         }
+ 
+         // background
+         Rectangle {
+             anchors.fill: parent
+-            radius: Kirigami.Units.cornerRadius
++            radius: height / 2
+             border.pixelAligned: false
+-            border.width: 1
+-            border.color: root.enabled ? root.enabledButtonBorderColor : root.disabledButtonBorderColor
++            border.width: root.enabled ? 0 : 1
++            border.color: root.enabled ? "transparent" : root.disabledButtonBorderColor
+             color: {
+                 if (root.enabled) {
+                     return mouseArea.pressed ? root.enabledButtonPressedColor : root.enabledButtonColor
