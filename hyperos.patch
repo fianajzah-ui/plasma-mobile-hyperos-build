@@ -1,6 +1,23 @@
-diff -ruN a/components/mobileshell/qml/actiondrawer/ActionDrawer.qml b/components/mobileshell/qml/actiondrawer/ActionDrawer.qml
---- a/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-12-28 21:34:18.016637111 +0700
+--- a/components/mobileshell/CMakeLists.txt	2026-12-31 17:33:05.893872796 +0700
++++ b/components/mobileshell/CMakeLists.txt	2026-12-31 17:33:05.921550705 +0700
+@@ -142,6 +142,15 @@
+     PATH actiondrawer/private
+ )
+ 
++ecm_target_qml_sources(mobileshellplugin SOURCES
++    qml/actiondrawer/quicksettings/GlassCard.qml
++    qml/actiondrawer/quicksettings/LiquidSlider.qml
++    qml/actiondrawer/quicksettings/QuickToggleItem.qml
++    qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml
++    qml/actiondrawer/quicksettings/HyperControlCenter.qml
++    PATH actiondrawer/quicksettings
++)
++
+ 
+ target_link_libraries(mobileshellplugin
+     PUBLIC
+--- a/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-12-31 17:33:05.894555919 +0700
++++ b/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-12-31 17:33:05.913811607 +0700
 @@ -110,6 +110,17 @@
          Landscape
      }
@@ -19,9 +36,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/ActionDrawer.qml b/component
      /**
       * Emitted when the drawer has closed.
       */
-diff -ruN a/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml b/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml
---- a/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-28 21:34:24.542863861 +0700
+--- a/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-31 17:33:05.894527638 +0700
++++ b/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-31 17:33:05.914301710 +0700
 @@ -34,11 +34,13 @@
      }
  
@@ -39,9 +55,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml 
          }
  
          startSwipe();
-diff -ruN a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml
---- a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-29 18:25:51.526450900 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-31 17:33:05.894588732 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-31 17:33:05.914853584 +0700
 @@ -5,6 +5,7 @@
  import QtQuick.Controls 2.15
  import QtQuick.Window 2.2
@@ -204,9 +219,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml
      // Components shared between the two layouts.
      // This allows us to avoid having to reload the components every time the screen size changes.
  
-diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml b/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml
---- a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-28 21:35:19.827616724 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-31 17:33:05.894711075 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-31 17:33:05.915444728 +0700
 @@ -24,7 +24,7 @@
      property alias notificationWidget: notificationWidget
      property real contentY: notificationWidget.listView.contentY
@@ -230,9 +244,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.q
  
          transform: [
              Translate {
-diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
---- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-30 05:14:41.836321850 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 17:33:05.894623159 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 17:33:05.916987798 +0700
 @@ -15,6 +15,11 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -1095,9 +1108,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/
          }
      }
  
-diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml
---- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-29 17:52:02.984098361 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 17:33:05.894764929 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 17:33:50.980988552 +0700
 @@ -63,28 +63,33 @@
      background: Item {
          opacity: brightnessPressedValue
@@ -1111,8 +1123,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.
 +            anchors.leftMargin: 0
 +            anchors.rightMargin: 0
              radius: 0
-+            // full transparent glass
-+            color: Qt.rgba(1, 1, 1, 0.05)
++            // frosted blur glass
++            color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, 0.55)
 +            border.width: 0
  
              Kirigami.Theme.inherit: false
@@ -1144,9 +1156,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.
          }
  
          Rectangle {
-diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml
---- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-29 07:29:23.910161087 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 17:33:05.894684669 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 17:33:05.918498107 +0700
 @@ -33,22 +33,22 @@
              anchors.right: parent.right
              height: parent.height
@@ -1210,9 +1221,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDel
              }
          }
      }
-diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml b/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml
---- a/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml	1970-01-01 07:00:00.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml	2026-12-28 22:57:13.947712335 +0700
+--- /dev/null	2026-04-16 01:32:55.723999998 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml	2026-12-31 17:33:05.918928211 +0700
 @@ -0,0 +1,82 @@
 +import QtQuick
 +import QtQuick.Layouts
@@ -1296,9 +1306,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml 
 +        onLongPressed: root.pressAndHold()
 +    }
 +}
-diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCenter.qml b/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCenter.qml
---- a/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCenter.qml	1970-01-01 07:00:00.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCenter.qml	2026-12-28 22:57:13.948712336 +0700
+--- /dev/null	2026-04-16 01:32:55.723999998 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCenter.qml	2026-12-31 17:33:05.918987794 +0700
 @@ -0,0 +1,434 @@
 +import QtQuick
 +import QtQuick.Layouts
@@ -1734,9 +1743,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCe
 +        }
 +    }
 +}
-diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml
---- a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	1970-01-01 07:00:00.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	2026-12-29 17:51:49.435657772 +0700
+--- /dev/null	2026-04-16 01:32:55.723999998 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	2026-12-31 17:33:05.919987792 +0700
 @@ -0,0 +1,253 @@
 +import QtQuick
 +import QtQuick.Layouts
@@ -1991,9 +1999,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.q
 +        onReleased: root.spawnRipple(root.rippleY)
 +    }
 +}
-diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml b/components/mobileshell/qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml
---- a/components/mobileshell/qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml	1970-01-01 07:00:00.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml	2026-12-28 22:57:13.950734839 +0700
+--- /dev/null	2026-04-16 01:32:55.723999998 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml	2026-12-31 17:33:05.920920810 +0700
 @@ -0,0 +1,159 @@
 +import QtQuick
 +
@@ -2154,9 +2161,8 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/PlasmaBackendB
 +        }
 +    }
 +}
-diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml b/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml
---- a/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml	1970-01-01 07:00:00.000000000 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml	2026-12-28 22:57:13.951063016 +0700
+--- /dev/null	2026-04-16 01:32:55.723999998 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml	2026-12-31 17:33:05.921273883 +0700
 @@ -0,0 +1,76 @@
 +import QtQuick
 +import QtQuick.Layouts
@@ -2234,21 +2240,3 @@ diff -ruN a/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleIte
 +        }
 +    }
 +}
---- a/components/mobileshell/CMakeLists.txt	2026-04-07 14:57:57.000000000 +0700
-+++ b/components/mobileshell/CMakeLists.txt	2026-12-29 01:31:57.283765733 +0700
-@@ -142,6 +142,15 @@
-     PATH actiondrawer/private
- )
- 
-+ecm_target_qml_sources(mobileshellplugin SOURCES
-+    qml/actiondrawer/quicksettings/GlassCard.qml
-+    qml/actiondrawer/quicksettings/LiquidSlider.qml
-+    qml/actiondrawer/quicksettings/QuickToggleItem.qml
-+    qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml
-+    qml/actiondrawer/quicksettings/HyperControlCenter.qml
-+    PATH actiondrawer/quicksettings
-+)
-+
- 
- target_link_libraries(mobileshellplugin
-     PUBLIC
