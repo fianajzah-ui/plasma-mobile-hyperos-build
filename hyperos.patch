@@ -1178,135 +1178,199 @@
  
          Rectangle {
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 17:33:05.894684669 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 17:56:34.089264114 +0700
-@@ -33,22 +33,37 @@
-             anchors.right: parent.right
-             height: parent.height
- 
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 18:23:35.355673092 +0700
+@@ -1,107 +0,0 @@
+-/*
+- *   SPDX-FileCopyrightText: 2015 Marco Martin <notmart@gmail.com>
+- *   SPDX-FileCopyrightText: 2021 Devin Lin <devin@kde.org>
+- *
+- *   SPDX-License-Identifier: LGPL-2.0-or-later
+- */
+-
+-import QtQuick 2.15
+-import QtQuick.Layouts 1.1
+-
+-import org.kde.kirigami as Kirigami
+-
+-import org.kde.plasma.core as PlasmaCore
+-import org.kde.plasma.private.mobileshell as MobileShell
+-import org.kde.plasma.private.mobileshell.shellsettingsplugin as ShellSettings
+-import org.kde.plasma.components 3.0 as PlasmaComponents
+-
+-QuickSettingsDelegate {
+-    id: root
+-
+-    padding: Kirigami.Units.smallSpacing * 2
+-    iconItem: icon
+-
+-    // scale animation on press
+-    zoomScale: (ShellSettings.Settings.animationsEnabled && mouseArea.pressed) ? 0.9 : 1
+-
+-    background: Item {
+-        // very simple shadow for performance
+-        Rectangle {
+-            anchors.top: parent.top
+-            anchors.topMargin: 1
+-            anchors.left: parent.left
+-            anchors.right: parent.right
+-            height: parent.height
+-
 -            radius: Kirigami.Units.cornerRadius
 -            color: Qt.rgba(0, 0, 0, 0.075)
-+            radius: 22
-+            color: Qt.rgba(0, 0, 0, 0.06)
-         }
- 
+-        }
+-
 -        // background color
-+        // background color (frosted glass, iOS-like)
-         Rectangle {
-             anchors.fill: parent
+-        Rectangle {
+-            anchors.fill: parent
 -            radius: Kirigami.Units.cornerRadius
-+            radius: 22
-             border.pixelAligned: false
-             border.width: 1
+-            border.pixelAligned: false
+-            border.width: 1
 -            border.color: root.enabled ? root.enabledButtonBorderColor : root.disabledButtonBorderColor
-+            border.color: root.enabled ? Qt.rgba(1,1,1,0.22) : Qt.rgba(1,1,1,0.18)
-             color: {
-                 if (root.enabled) {
+-            color: {
+-                if (root.enabled) {
 -                    return mouseArea.pressed ? root.enabledButtonPressedColor : root.enabledButtonColor
-+                    return mouseArea.pressed ? Qt.rgba(0.0, 0.48, 1.0, 0.85) : Qt.rgba(0.0, 0.48, 1.0, 0.78) // #007AFF glass
-                 } else {
+-                } else {
 -                    return mouseArea.pressed ? root.disabledButtonPressedColor : root.disabledButtonColor
-+                    return mouseArea.pressed ? Qt.rgba(1,1,1,0.28) : Qt.rgba(1,1,1,0.18)
-+                }
-+            }
-+
-+            // top glass highlight
-+            Rectangle {
-+                anchors.left: parent.left
-+                anchors.right: parent.right
-+                anchors.top: parent.top
-+                anchors.margins: 1
-+                height: parent.height * 0.45
-+                radius: 21
-+                color: "transparent"
-+                gradient: Gradient {
-+                    GradientStop { position: 0.0; color: Qt.rgba(1,1,1, root.enabled ? 0.28 : 0.20) }
-+                    GradientStop { position: 1.0; color: Qt.rgba(1,1,1,0.0) }
-                 }
-             }
-         }
-@@ -74,9 +89,10 @@
-             id: icon
-             anchors.top: parent.top
-             anchors.left: parent.left
+-                }
+-            }
+-        }
+-    }
+-
+-    MobileShell.HapticsEffect {
+-        id: haptics
+-    }
+-
+-    contentItem: MouseArea {
+-        id: mouseArea
+-
+-        onPressed: haptics.buttonVibrate()
+-        onClicked: root.delegateClick()
+-        onPressAndHold: {
+-            haptics.buttonVibrate();
+-            root.delegatePressAndHold();
+-        }
+-
+-        cursorShape: Qt.PointingHandCursor
+-
+-        Kirigami.Icon {
+-            id: icon
+-            anchors.top: parent.top
+-            anchors.left: parent.left
 -            implicitWidth: Kirigami.Units.iconSizes.small
-+            implicitWidth: Kirigami.Units.iconSizes.smallMedium
-             implicitHeight: width
-             source: root.icon
-+            color: "#FFFFFF"
-         }
- 
-         ColumnLayout {
-@@ -89,17 +105,17 @@
-             MobileShell.MarqueeLabel {
-                 Layout.fillWidth: true
-                 inputText: root.text
+-            implicitHeight: width
+-            source: root.icon
+-        }
+-
+-        ColumnLayout {
+-            id: column
+-            spacing: Kirigami.Units.smallSpacing
+-            anchors.right: parent.right
+-            anchors.left: parent.left
+-            anchors.bottom: parent.bottom
+-
+-            MobileShell.MarqueeLabel {
+-                Layout.fillWidth: true
+-                inputText: root.text
 -                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.75 // TODO base height off of size of delegate
-+                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.9
-                 font.weight: Font.Bold
-             }
- 
-             MobileShell.MarqueeLabel {
-                 // if no status is given, just use On/Off
-                 inputText: root.status ? root.status : (root.enabled ? i18n("On") : i18n("Off"))
+-                font.weight: Font.Bold
+-            }
+-
+-            MobileShell.MarqueeLabel {
+-                // if no status is given, just use On/Off
+-                inputText: root.status ? root.status : (root.enabled ? i18n("On") : i18n("Off"))
 -                opacity: 0.6
-+                opacity: 0.75
- 
-                 Layout.fillWidth: true
+-
+-                Layout.fillWidth: true
 -                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.75
-+                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 0.78
-             }
-         }
-     }
+-            }
+-        }
+-    }
+-}
+-
 --- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 17:33:05.894726700 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 17:57:00.537153015 +0700
-@@ -32,14 +32,14 @@
-             anchors.right: parent.right
-             height: parent.height
- 
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 18:24:01.116810148 +0700
+@@ -1,81 +0,0 @@
+-/*
+- *   SPDX-FileCopyrightText: 2021 Devin Lin <devin@kde.org>
+- *
+- *   SPDX-License-Identifier: LGPL-2.0-or-later
+- */
+-
+-import QtQuick 2.1
+-import QtQuick.Layouts 1.1
+-
+-import org.kde.kirigami as Kirigami
+-
+-import org.kde.plasma.private.mobileshell as MobileShell
+-import org.kde.plasma.core as PlasmaCore
+-import org.kde.plasma.private.nanoshell 2.0 as NanoShell
+-import org.kde.plasma.private.mobileshell.shellsettingsplugin as ShellSettings
+-import org.kde.plasma.components 3.0 as PlasmaComponents
+-
+-QuickSettingsDelegate {
+-    id: root
+-
+-    iconItem: icon
+-
+-    // scale animation on press
+-    zoomScale: (ShellSettings.Settings.animationsEnabled && mouseArea.pressed) ? 0.9 : 1
+-
+-    background: Item {
+-        // very simple shadow for performance
+-        Rectangle {
+-            anchors.top: parent.top
+-            anchors.topMargin: 1
+-            anchors.left: parent.left
+-            anchors.right: parent.right
+-            height: parent.height
+-
 -            radius: Kirigami.Units.cornerRadius
 -            color: Qt.rgba(0, 0, 0, 0.075)
-+            radius: height / 2
-+            color: Qt.rgba(0, 0, 0, 0.08)
-         }
- 
+-        }
+-
 -        // background
-+        // background (glass)
-         Rectangle {
-             anchors.fill: parent
+-        Rectangle {
+-            anchors.fill: parent
 -            radius: Kirigami.Units.cornerRadius
-+            radius: height / 2
-             border.pixelAligned: false
-             border.width: 1
-             border.color: root.enabled ? root.enabledButtonBorderColor : root.disabledButtonBorderColor
-@@ -50,6 +50,20 @@
-                     return mouseArea.pressed ? root.disabledButtonPressedColor : root.disabledButtonColor
-                 }
-             }
-+
-+            Rectangle {
-+                anchors.left: parent.left
-+                anchors.right: parent.right
-+                anchors.top: parent.top
-+                anchors.margins: 1
-+                height: parent.height * 0.45
-+                radius: height / 2
-+                color: "transparent"
-+                gradient: Gradient {
-+                    GradientStop { position: 0.0; color: Qt.rgba(1,1,1, root.enabled ? 0.28 : 0.18) }
-+                    GradientStop { position: 1.0; color: Qt.rgba(1,1,1,0.0) }
-+                }
-+            }
-         }
-     }
- 
-@@ -75,6 +89,7 @@
-             implicitWidth: Kirigami.Units.iconSizes.smallMedium
-             implicitHeight: width
-             source: root.icon
-+            color: root.enabled ? "#FFFFFF" : Kirigami.Theme.textColor
-         }
-     }
- }
+-            border.pixelAligned: false
+-            border.width: 1
+-            border.color: root.enabled ? root.enabledButtonBorderColor : root.disabledButtonBorderColor
+-            color: {
+-                if (root.enabled) {
+-                    return mouseArea.pressed ? root.enabledButtonPressedColor : root.enabledButtonColor
+-                } else {
+-                    return mouseArea.pressed ? root.disabledButtonPressedColor : root.disabledButtonColor
+-                }
+-            }
+-        }
+-    }
+-
+-    MobileShell.HapticsEffect {
+-        id: haptics
+-    }
+-
+-    contentItem: MouseArea {
+-        id: mouseArea
+-
+-        onPressed: haptics.buttonVibrate();
+-        onClicked: root.delegateClick()
+-        onPressAndHold: {
+-            haptics.buttonVibrate();
+-            root.delegatePressAndHold();
+-        }
+-
+-        cursorShape: Qt.PointingHandCursor
+-
+-        Kirigami.Icon {
+-            id: icon
+-            anchors.centerIn: parent
+-            implicitWidth: Kirigami.Units.iconSizes.smallMedium
+-            implicitHeight: width
+-            source: root.icon
+-        }
+-    }
+-}
+-
 --- /dev/null	2026-04-16 01:32:55.723999998 +0700
 +++ b/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml	2026-12-31 17:33:05.918928211 +0700
 @@ -0,0 +1,82 @@
@@ -2248,8 +2312,8 @@
 +    }
 +}
 --- /dev/null	2026-04-16 01:32:55.723999998 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml	2026-12-31 17:57:13.566158778 +0700
-@@ -0,0 +1,90 @@
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml	2026-12-31 18:24:16.620548156 +0700
+@@ -0,0 +1,87 @@
 +import QtQuick
 +import QtQuick.Layouts
 +import org.kde.kirigami as Kirigami
@@ -2290,27 +2354,23 @@
 +            Rectangle {
 +                anchors.fill: parent
 +                radius: width / 2
-+                color: root.active ? Qt.rgba(0.0, 0.48, 1.0, 0.78) : Qt.rgba(1,1,1,0.18)
++                color: root.active ? "#007AFF" : "#E5E5EA"
 +                border.width: 1
-+                border.color: root.active ? Qt.rgba(1,1,1,0.25) : Qt.rgba(1,1,1,0.14)
++                border.color: root.active ? "transparent" : Qt.rgba(0,0,0,0.06)
 +
 +                Behavior on color {
 +                    ColorAnimation { duration: 180; easing.type: Easing.OutCubic }
 +                }
++            }
 +
-+                Rectangle {
-+                    anchors.left: parent.left
-+                    anchors.right: parent.right
-+                    anchors.top: parent.top
-+                    anchors.margins: 1
-+                    height: parent.height * 0.45
-+                    radius: height / 2
-+                    color: "transparent"
-+                    gradient: Gradient {
-+                        GradientStop { position: 0.0; color: Qt.rgba(1,1,1, root.active ? 0.28 : 0.18) }
-+                        GradientStop { position: 1.0; color: Qt.rgba(1,1,1,0.0) }
-+                    }
-+                }
++            Kirigami.Icon {
++                anchors.centerIn: parent
++                anchors.verticalCenterOffset: 1
++                width: 24
++                height: 24
++                source: root.iconSource
++                color: "#000000"
++                opacity: 0.18
 +            }
 +
 +            Kirigami.Icon {
@@ -2318,7 +2378,8 @@
 +                width: 24
 +                height: 24
 +                source: root.iconSource
-+                color: root.active ? "#FFFFFF" : "#F2F2F2"
++                color: root.active ? "#FFFFFF" : "#1C1C1E"
++                opacity: 1.0
 +            }
 +
 +            TapHandler {
