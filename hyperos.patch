@@ -1,5 +1,5 @@
---- a/components/mobileshell/CMakeLists.txt	2026-12-31 18:34:35.273013997 +0700
-+++ b/components/mobileshell/CMakeLists.txt	2026-12-31 18:34:35.292930102 +0700
+--- a/components/mobileshell/CMakeLists.txt	2026-12-31 19:27:08.509323892 +0700
++++ b/components/mobileshell/CMakeLists.txt	2026-12-31 19:27:08.590298005 +0700
 @@ -142,6 +142,15 @@
      PATH actiondrawer/private
  )
@@ -16,8 +16,8 @@
  
  target_link_libraries(mobileshellplugin
      PUBLIC
---- a/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-12-31 18:34:35.274004467 +0700
-+++ b/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-12-31 18:34:35.293123904 +0700
+--- a/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-12-31 19:27:08.510208476 +0700
++++ b/components/mobileshell/qml/actiondrawer/ActionDrawer.qml	2026-12-31 19:27:08.590609828 +0700
 @@ -110,6 +110,17 @@
          Landscape
      }
@@ -36,8 +36,8 @@
      /**
       * Emitted when the drawer has closed.
       */
---- a/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-31 18:34:35.273967279 +0700
-+++ b/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-31 18:34:35.293262967 +0700
+--- a/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-31 19:27:08.510171862 +0700
++++ b/components/mobileshell/qml/actiondrawer/ActionDrawerOpenSurface.qml	2026-12-31 19:27:08.590817224 +0700
 @@ -34,11 +34,13 @@
      }
  
@@ -55,8 +55,8 @@
          }
  
          startSwipe();
---- a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-31 18:34:35.274041654 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-31 18:34:35.293460779 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-31 19:27:08.510246185 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/ContentContainer.qml	2026-12-31 19:27:08.591069881 +0700
 @@ -5,6 +5,7 @@
  import QtQuick.Controls 2.15
  import QtQuick.Window 2.2
@@ -219,8 +219,8 @@
      // Components shared between the two layouts.
      // This allows us to avoid having to reload the components every time the screen size changes.
  
---- a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-31 18:34:35.274182852 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-31 18:34:35.293656560 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-31 19:27:08.510424570 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/NotificationDrawer.qml	2026-12-31 19:27:08.591365871 +0700
 @@ -24,7 +24,7 @@
      property alias notificationWidget: notificationWidget
      property real contentY: notificationWidget.listView.contentY
@@ -244,8 +244,8 @@
  
          transform: [
              Translate {
---- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 18:34:35.274087696 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 18:34:35.293826821 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 19:27:08.510297487 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml	2026-12-31 19:27:08.592053893 +0700
 @@ -15,6 +15,11 @@
  import org.kde.plasma.components 3.0 as PlasmaComponents
  import org.kde.plasma.private.mobileshell.quicksettingsplugin as QS
@@ -1108,8 +1108,8 @@
          }
      }
  
---- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-12-31 18:34:35.274128633 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-12-31 18:34:35.294526144 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-12-31 19:27:08.510336601 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml	2026-12-31 19:27:08.592685404 +0700
 @@ -37,12 +37,12 @@
      Kirigami.Theme.inherit: false
      Kirigami.Theme.colorSet: Kirigami.Theme.Button
@@ -1129,8 +1129,8 @@
  
      function separatorColorHelper(bg, fg, baseRatio) {
          if (Kirigami.ColorUtils.brightnessForColor(bg) === Kirigami.ColorUtils.Light) {
---- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 18:34:35.274254831 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 18:34:35.294643905 +0700
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 19:27:08.510501081 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDrawer.qml	2026-12-31 19:27:08.592863998 +0700
 @@ -63,28 +63,33 @@
      background: Item {
          opacity: brightnessPressedValue
@@ -1177,27 +1177,9 @@
          }
  
          Rectangle {
---- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 18:34:35.274148165 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 18:57:04.572227263 +0700
-@@ -7,6 +7,7 @@
- 
- import QtQuick 2.15
- import QtQuick.Layouts 1.1
-+import QtQuick.Controls 2.15 as QQC2
- 
- import org.kde.kirigami as Kirigami
- 
-@@ -20,6 +21,9 @@
- 
-     padding: Kirigami.Units.smallSpacing * 2
-     iconItem: icon
-+    readonly property bool isFlashlight: ((root.icon || "").toLowerCase().indexOf("flashlight") !== -1)
-+                                        || ((root.text || "").toLowerCase().indexOf("flash") !== -1)
-+                                        || ((root.text || "").toLowerCase().indexOf("senter") !== -1)
- 
-     // scale animation on press
-     zoomScale: (ShellSettings.Settings.animationsEnabled && mouseArea.pressed) ? 0.9 : 1
-@@ -33,24 +37,32 @@
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 19:27:08.510388737 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml	2026-12-31 19:28:05.898807050 +0700
+@@ -33,24 +33,20 @@
              anchors.right: parent.right
              height: parent.height
  
@@ -1208,36 +1190,29 @@
          }
  
 -        // background color
-+        // background color (iOS solid style)
++        // background color (iOS style)
          Rectangle {
              anchors.fill: parent
 -            radius: Kirigami.Units.cornerRadius
-+            radius: root.isFlashlight ? Math.min(width, height) / 2 : 22
++            radius: width / 2
              border.pixelAligned: false
              border.width: 1
 -            border.color: root.enabled ? root.enabledButtonBorderColor : root.disabledButtonBorderColor
-+            border.color: {
-+                if (root.isFlashlight && !root.enabled) return Qt.rgba(1, 1, 1, 0.18)
-+                return root.enabled ? "transparent" : Qt.rgba(0,0,0,0.06)
-+            }
-             color: {
-+                if (root.isFlashlight) {
-+                    if (root.enabled) return mouseArea.pressed ? "#E5E5EA" : "#F2F2F7"
-+                    return mouseArea.pressed ? Qt.rgba(0.16,0.16,0.18,0.75) : Qt.rgba(0.098,0.098,0.118,0.65)
-+                }
-                 if (root.enabled) {
+-            color: {
+-                if (root.enabled) {
 -                    return mouseArea.pressed ? root.enabledButtonPressedColor : root.enabledButtonColor
-+                    return mouseArea.pressed ? Qt.darker("#007AFF", 1.1) : "#007AFF"
-                 } else {
+-                } else {
 -                    return mouseArea.pressed ? root.disabledButtonPressedColor : root.disabledButtonColor
-+                    return mouseArea.pressed ? "#D1D1D6" : "#E5E5EA"
-                 }
-             }
+-                }
+-            }
++            border.color: root.enabled ? Qt.rgba(1,1,1,0.35) : Qt.rgba(1,1,1,0.18)
++            color: root.enabled ? (mouseArea.pressed ? "#E5E5EA" : "#F2F2F7")
++                                : (mouseArea.pressed ? Qt.rgba(0.16,0.16,0.18,0.75) : Qt.rgba(0.098,0.098,0.118,0.65))
 +            Behavior on color { ColorAnimation { duration: 180 } }
          }
      }
  
-@@ -71,12 +83,30 @@
+@@ -71,12 +67,26 @@
          cursorShape: Qt.PointingHandCursor
  
          Kirigami.Icon {
@@ -1257,22 +1232,18 @@
 -            anchors.left: parent.left
 -            implicitWidth: Kirigami.Units.iconSizes.small
 -            implicitHeight: width
-+            anchors.top: root.isFlashlight ? undefined : parent.top
-+            anchors.left: root.isFlashlight ? undefined : parent.left
-+            anchors.horizontalCenter: root.isFlashlight ? parent.horizontalCenter : undefined
-+            anchors.verticalCenter: root.isFlashlight ? parent.verticalCenter : undefined
-+            implicitWidth: root.isFlashlight ? 30 : 28
-+            implicitHeight: root.isFlashlight ? 30 : 28
++            anchors.horizontalCenter: parent.horizontalCenter
++            anchors.verticalCenter: parent.verticalCenter
++            anchors.verticalCenterOffset: -8
++            implicitWidth: 28
++            implicitHeight: 28
              source: root.icon
-+            color: {
-+                if (root.isFlashlight) return root.enabled ? "#007AFF" : "#F2F2F7"
-+                return root.enabled ? "#FFFFFF" : "#1C1C1E"
-+            }
++            color: root.enabled ? "#007AFF" : "#FFFFFF"
 +            opacity: 1.0
          }
  
          ColumnLayout {
-@@ -89,17 +119,17 @@
+@@ -89,17 +99,17 @@
              MobileShell.MarqueeLabel {
                  Layout.fillWidth: true
                  inputText: root.text
@@ -1293,9 +1264,9 @@
              }
          }
      }
---- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 18:34:35.274202696 +0700
-+++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 18:35:04.202140514 +0700
-@@ -32,22 +32,22 @@
+--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 19:27:08.510444154 +0700
++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml	2026-12-31 19:27:51.710255290 +0700
+@@ -32,24 +32,20 @@
              anchors.right: parent.right
              height: parent.height
  
@@ -1306,26 +1277,29 @@
          }
  
 -        // background
-+        // background (iOS solid)
++        // background (iOS glass)
          Rectangle {
              anchors.fill: parent
 -            radius: Kirigami.Units.cornerRadius
-+            radius: height / 2
++            radius: width / 2
              border.pixelAligned: false
              border.width: 1
 -            border.color: root.enabled ? root.enabledButtonBorderColor : root.disabledButtonBorderColor
-+            border.color: root.enabled ? "transparent" : Qt.rgba(0,0,0,0.06)
-             color: {
-                 if (root.enabled) {
+-            color: {
+-                if (root.enabled) {
 -                    return mouseArea.pressed ? root.enabledButtonPressedColor : root.enabledButtonColor
-+                    return mouseArea.pressed ? Qt.darker("#007AFF", 1.1) : "#007AFF"
-                 } else {
+-                } else {
 -                    return mouseArea.pressed ? root.disabledButtonPressedColor : root.disabledButtonColor
-+                    return mouseArea.pressed ? "#D1D1D6" : "#E5E5EA"
-                 }
-             }
+-                }
+-            }
++            border.color: root.enabled ? Qt.rgba(1,1,1,0.35) : Qt.rgba(1,1,1,0.18)
++            color: root.enabled ? (mouseArea.pressed ? "#E5E5EA" : "#F2F2F7")
++                                : (mouseArea.pressed ? Qt.rgba(0.16,0.16,0.18,0.75) : Qt.rgba(0.098,0.098,0.118,0.65))
++            Behavior on color { ColorAnimation { duration: 180 } }
          }
-@@ -70,11 +70,23 @@
+     }
+ 
+@@ -70,11 +66,23 @@
          cursorShape: Qt.PointingHandCursor
  
          Kirigami.Icon {
@@ -1346,13 +1320,13 @@
 +            implicitWidth: 24
 +            implicitHeight: 24
              source: root.icon
-+            color: root.enabled ? "#FFFFFF" : "#1C1C1E"
++            color: root.enabled ? "#007AFF" : "#FFFFFF"
 +            opacity: 1.0
          }
      }
  }
 --- /dev/null	2026-04-16 01:32:55.723999998 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml	2026-12-31 18:34:35.295027030 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/GlassCard.qml	2026-12-31 19:27:08.593475978 +0700
 @@ -0,0 +1,82 @@
 +import QtQuick
 +import QtQuick.Layouts
@@ -1437,7 +1411,7 @@
 +    }
 +}
 --- /dev/null	2026-04-16 01:32:55.723999998 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCenter.qml	2026-12-31 18:34:35.295290259 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/HyperControlCenter.qml	2026-12-31 19:27:08.593894989 +0700
 @@ -0,0 +1,434 @@
 +import QtQuick
 +import QtQuick.Layouts
@@ -1874,7 +1848,7 @@
 +    }
 +}
 --- /dev/null	2026-04-16 01:32:55.723999998 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	2026-12-31 18:34:35.295522655 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/LiquidSlider.qml	2026-12-31 19:28:42.794596488 +0700
 @@ -0,0 +1,253 @@
 +import QtQuick
 +import QtQuick.Layouts
@@ -1889,14 +1863,14 @@
 +    property real maximumValue: 1.0
 +    property real normalizedValue: Math.max(0, Math.min(1, (value - minimumValue) / Math.max(0.0001, maximumValue - minimumValue)))
 +    property string iconSource: "brightness-high"
-+    property color fillColor: Qt.rgba(0.45, 0.82, 1.0, 0.45)
-+    property color backWaveColor: Qt.rgba(0.25, 0.70, 0.95, 0.30)
-+    property color capsuleColor: Qt.rgba(1, 1, 1, 0.16)
-+    property color iconDarkColor: "#18181B"
++    property color fillColor: Qt.rgba(1, 1, 1, 0.92)
++    property color backWaveColor: Qt.rgba(1, 1, 1, 0.35)
++    property color capsuleColor: Qt.rgba(0.098, 0.098, 0.118, 0.65)
++    property color iconDarkColor: "#1C1C1E"
 +    property color iconLightColor: "#FFFFFF"
 +    property bool pressed: dragArea.pressed
 +    property real waveAmplitude: pressed ? 7.0 : 2.5
-+    property real cornerRadius: 24
++    property real cornerRadius: width / 2
 +    property real rippleY: height / 2
 +
 +    signal moved(real newValue)
@@ -1943,7 +1917,7 @@
 +            radius: root.cornerRadius
 +            color: root.capsuleColor
 +            border.width: 1
-+            border.color: Qt.rgba(1, 1, 1, 0.15)
++            border.color: Qt.rgba(1, 1, 1, 0.18)
 +        }
 +
 +        // Water fill
@@ -1961,8 +1935,8 @@
 +                height: fillArea.fillHeight
 +                color: root.fillColor
 +                gradient: Gradient {
-+                    GradientStop { position: 0.0; color: Qt.rgba(0.55, 0.88, 1.0, 0.28) }
-+                    GradientStop { position: 1.0; color: Qt.rgba(0.15, 0.55, 0.90, 0.42) }
++                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.95) }
++                    GradientStop { position: 1.0; color: Qt.rgba(0.92, 0.92, 0.96, 0.90) }
 +                }
 +            }
 +
@@ -2130,7 +2104,7 @@
 +    }
 +}
 --- /dev/null	2026-04-16 01:32:55.723999998 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml	2026-12-31 18:34:35.295682134 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/PlasmaBackendBridge.qml	2026-12-31 19:27:08.594509416 +0700
 @@ -0,0 +1,159 @@
 +import QtQuick
 +
@@ -2292,7 +2266,7 @@
 +    }
 +}
 --- /dev/null	2026-04-16 01:32:55.723999998 +0700
-+++ b/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml	2026-12-31 18:35:04.202216920 +0700
++++ b/components/mobileshell/qml/actiondrawer/quicksettings/QuickToggleItem.qml	2026-12-31 19:27:51.710384249 +0700
 @@ -0,0 +1,87 @@
 +import QtQuick
 +import QtQuick.Layouts
@@ -2334,9 +2308,9 @@
 +            Rectangle {
 +                anchors.fill: parent
 +                radius: width / 2
-+                color: root.active ? "#007AFF" : "#E5E5EA"
++                color: root.active ? "#F2F2F7" : Qt.rgba(0.098,0.098,0.118,0.65)
 +                border.width: 1
-+                border.color: root.active ? "transparent" : Qt.rgba(0,0,0,0.06)
++                border.color: root.active ? Qt.rgba(1,1,1,0.35) : Qt.rgba(1,1,1,0.18)
 +
 +                Behavior on color {
 +                    ColorAnimation { duration: 180; easing.type: Easing.OutCubic }
@@ -2358,7 +2332,7 @@
 +                width: 24
 +                height: 24
 +                source: root.iconSource
-+                color: root.active ? "#FFFFFF" : "#1C1C1E"
++                color: root.active ? "#007AFF" : "#FFFFFF"
 +                opacity: 1.0
 +            }
 +
@@ -2381,8 +2355,8 @@
 +        }
 +    }
 +}
---- a/components/mobileshell/qml/widgets/notifications/NotificationCard.qml	2026-12-31 18:34:35.273507123 +0700
-+++ b/components/mobileshell/qml/widgets/notifications/NotificationCard.qml	2026-12-31 18:53:17.142820502 +0700
+--- a/components/mobileshell/qml/widgets/notifications/NotificationCard.qml	2026-12-31 19:27:08.509821444 +0700
++++ b/components/mobileshell/qml/widgets/notifications/NotificationCard.qml	2026-12-31 19:28:55.249735422 +0700
 @@ -95,10 +95,13 @@
          }
      }
@@ -2393,15 +2367,15 @@
 -        animate: true
 -        panelType: root.panelType
 +        radius: 22
-+        color: Qt.rgba(0.11, 0.11, 0.125, 0.75)
++        color: Qt.rgba(28/255, 28/255, 32/255, 0.78)
 +        border.width: 1
 +        border.color: Qt.rgba(1, 1, 1, 0.15)
 +        clip: true
      }
  
      // card
---- a/components/mobileshell/qml/widgets/notifications/NotificationItem.qml	2026-12-31 18:34:35.273378893 +0700
-+++ b/components/mobileshell/qml/widgets/notifications/NotificationItem.qml	2026-12-31 18:53:59.024242968 +0700
+--- a/components/mobileshell/qml/widgets/notifications/NotificationItem.qml	2026-12-31 19:27:08.509703059 +0700
++++ b/components/mobileshell/qml/widgets/notifications/NotificationItem.qml	2026-12-31 19:29:05.460202237 +0700
 @@ -99,6 +99,7 @@
                      notificationType: notificationItem.notificationType
                      jobState: notificationItem.jobState
@@ -2439,8 +2413,8 @@
                          smooth: true
                          // don't show a generic "info" icon since this is a notification already
                          source: notificationItem.icon !== "dialog-information" ? notificationItem.icon : ""
---- a/components/mobileshell/qml/widgets/notifications/NotificationsWidget.qml	2026-12-31 18:34:35.273444987 +0700
-+++ b/components/mobileshell/qml/widgets/notifications/NotificationsWidget.qml	2026-12-31 18:53:46.911648278 +0700
+--- a/components/mobileshell/qml/widgets/notifications/NotificationsWidget.qml	2026-12-31 19:27:08.509760299 +0700
++++ b/components/mobileshell/qml/widgets/notifications/NotificationsWidget.qml	2026-12-31 19:29:10.303040988 +0700
 @@ -206,7 +206,7 @@
          }
  
@@ -2450,194 +2424,14 @@
  
          // TODO keyboard focus
          highlightMoveDuration: 0
---- a/quicksettings/flashlight/flashlightutil.cpp	2026-12-31 18:34:35.270928892 +0700
-+++ b/quicksettings/flashlight/flashlightutil.cpp	2026-12-31 18:55:37.260589816 +0700
-@@ -26,7 +26,10 @@
- FlashlightUtil::FlashlightUtil(QObject *parent)
-     : QObject{parent}
-     , m_device{nullptr}
-+    , m_maxBrightness{0}
-+    , m_brightness{0}
-     , m_isAvailable{false}
-+    , m_torchEnabled{false}
- {
-     findTorchDevice();
- }
-@@ -38,15 +41,17 @@
+--- a/quicksettings/flashlight/package/contents/ui/main.qml	2026-12-31 19:27:08.507323941 +0700
++++ b/quicksettings/flashlight/package/contents/ui/main.qml	2026-12-31 19:29:22.259890280 +0700
+@@ -10,7 +10,7 @@
+     text: i18n("Flashlight")
+     icon: FlashlightUtil.torchEnabled ? "flashlight-on" : "flashlight-off"
+     enabled: FlashlightUtil.torchEnabled
+-    available: FlashlightUtil.available
++    available: false
+     function toggle() {
+         FlashlightUtil.toggleTorch()
      }
- }
- 
--void FlashlightUtil::toggleTorch()
-+bool FlashlightUtil::writeBrightness(int value)
- {
--    if (!isAvailable()) {
-+    if (!isAvailable() || m_device == nullptr) {
-         qWarning() << "Flashlight not available";
--        return;
-+        return false;
-     }
-+    if (value < 0) value = 0;
-+    if (m_maxBrightness > 0 && value > m_maxBrightness) value = m_maxBrightness;
- 
-     const QString sysPath = udev_device_get_syspath(m_device);
--    const QString brightness = m_torchEnabled ? "0" : m_maxBrightness;
-+    const QString brightness = QString::number(value);
-     const QVariantMap args = {
-         {u"sysPath"_s, sysPath},
-         {u"brightness"_s, brightness},
-@@ -59,11 +64,44 @@
-     KAuth::ExecuteJob *job = writeAction.execute();
-     if (!job->exec()) {
-         qDebug() << "Flashlight can't be toggled: kauth returned an error code:" << job->error() << " message: " << job->errorString();
--        return;
-+        return false;
-     }
- 
--    m_torchEnabled = !m_torchEnabled;
--    Q_EMIT torchChanged(m_torchEnabled);
-+    m_brightness = value;
-+    const bool enabled = value > 0;
-+    if (m_torchEnabled != enabled) {
-+        m_torchEnabled = enabled;
-+        Q_EMIT torchChanged(m_torchEnabled);
-+    }
-+    Q_EMIT brightnessChanged(m_brightness);
-+    return true;
-+}
-+
-+void FlashlightUtil::toggleTorch()
-+{
-+    if (m_torchEnabled) {
-+        writeBrightness(0);
-+    } else {
-+        int target = m_brightness > 0 ? m_brightness : m_maxBrightness;
-+        if (target <= 0) target = 1;
-+        writeBrightness(target);
-+    }
-+}
-+
-+void FlashlightUtil::setBrightness(int value)
-+{
-+    writeBrightness(value);
-+}
-+
-+void FlashlightUtil::setBrightnessPercent(int percent)
-+{
-+    if (percent < 0) percent = 0;
-+    if (percent > 100) percent = 100;
-+    if (m_maxBrightness <= 0) return;
-+    int value = (percent * m_maxBrightness + 99) / 100;
-+    if (percent > 0 && value < 1) value = 1;
-+    if (percent == 0) value = 0;
-+    writeBrightness(value);
- }
- 
- bool FlashlightUtil::torchEnabled() const
-@@ -76,6 +114,16 @@
-     return m_isAvailable;
- }
- 
-+int FlashlightUtil::brightness() const
-+{
-+    return m_brightness;
-+}
-+
-+int FlashlightUtil::maxBrightness() const
-+{
-+    return m_maxBrightness;
-+}
-+
- void FlashlightUtil::findTorchDevice()
- {
-     if (m_device != nullptr) {
-@@ -83,6 +131,8 @@
-     }
-     m_device = nullptr;
-     m_isAvailable = false;
-+    m_maxBrightness = 0;
-+    m_brightness = 0;
- 
-     struct udev *udev = udev_new();
-     struct udev_enumerate *enumerate = udev_enumerate_new(udev);
-@@ -132,6 +182,8 @@
- 
-     if (device == nullptr) {
-         qWarning() << "No flashlight device found";
-+        udev_enumerate_unref(enumerate);
-+        udev_unref(udev);
-         return;
-     }
- 
-@@ -139,6 +191,8 @@
- 
-     if (maxBrightness == nullptr) {
-         qWarning() << "Failed to read max_brightness from udev device";
-+        udev_enumerate_unref(enumerate);
-+        udev_unref(udev);
-         return;
-     }
- 
-@@ -148,16 +202,19 @@
- 
-     if (brightness == nullptr) {
-         qWarning() << "Failed to read brightness from udev device";
-+        udev_enumerate_unref(enumerate);
-+        udev_unref(udev);
-         return;
-     }
- 
-     qInfo() << "Flash brightness : " << brightness;
- 
--    m_maxBrightness = maxBrightness;
-+    m_maxBrightness = QString::fromLatin1(maxBrightness).toInt();
-+    m_brightness = QString::fromLatin1(brightness).toInt();
-     m_device = device;
-     m_isAvailable = true;
--    m_torchEnabled = std::strcmp(brightness, "0") != 0;
-+    m_torchEnabled = m_brightness > 0;
- 
-     udev_enumerate_unref(enumerate);
-     udev_unref(udev);
--}
-\ No newline at end of file
-+}
---- a/quicksettings/flashlight/flashlightutil.h	2026-12-31 18:34:35.270890402 +0700
-+++ b/quicksettings/flashlight/flashlightutil.h	2026-12-31 18:55:14.380610557 +0700
-@@ -16,25 +16,34 @@
-     Q_OBJECT
-     QML_ELEMENT
-     QML_SINGLETON
--    Q_PROPERTY(bool torchEnabled READ torchEnabled NOTIFY torchChanged);
--    Q_PROPERTY(bool available READ isAvailable CONSTANT);
-+    Q_PROPERTY(bool torchEnabled READ torchEnabled NOTIFY torchChanged)
-+    Q_PROPERTY(bool available READ isAvailable CONSTANT)
-+    Q_PROPERTY(int brightness READ brightness WRITE setBrightness NOTIFY brightnessChanged)
-+    Q_PROPERTY(int maxBrightness READ maxBrightness CONSTANT)
- 
- public:
-     FlashlightUtil(QObject *parent = nullptr);
-     ~FlashlightUtil();
- 
-     Q_INVOKABLE void toggleTorch();
-+    Q_INVOKABLE void setBrightness(int value);
-+    Q_INVOKABLE void setBrightnessPercent(int percent);
-     bool torchEnabled() const;
-     bool isAvailable() const;
-+    int brightness() const;
-+    int maxBrightness() const;
- 
- Q_SIGNALS:
-     void torchChanged(bool value);
-+    void brightnessChanged(int value);
- 
- private:
-     struct udev_device *m_device{nullptr};
--    const char *m_maxBrightness{nullptr};
-+    int m_maxBrightness{0};
-+    int m_brightness{0};
-     bool m_isAvailable{false};
-     bool m_torchEnabled{false};
- 
-     void findTorchDevice();
-+    bool writeBrightness(int value);
- };
